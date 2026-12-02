@@ -57,6 +57,12 @@ drone, all three distances passed.
 - `rc_watch.py` (runs on the Pi in the `mission` container, read-only) + `rc_watch_voice.py`
   (laptop): announces every switch change, EKF set, flight mode and arming; logs to `tools/bench/rc_check.log`.
 
+## 2026-12-01: switch map confirmed
+
+SA = arm (away = armed), SB = EKF source (away = set 1 GPS, middle = 2, toward = 3), SC = mode
+(away = LOITER, middle = ALT_HOLD, toward = STABILIZE), SD = ch 8 (unused). Table in
+`docs/real_drone.md`, "Radio link". Stage 0 bench work is complete apart from the Pi cooling.
+
 ## 2026-12-01: hand-carried walk test (bottom flow sensor)
 
 Props off, disarmed, EKF set 2, carried at ~1.3 m down a 21.1 m (830 in) hallway and back, logged on

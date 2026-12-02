@@ -54,10 +54,19 @@ empty**; read the switches from `/uas1/mavlink_source` instead (`tools/bench/rc_
 don't need `/mavros/rc/in`.
 
 Switch check (props off): ch 6 low/mid/high -> EKF set 1 (GPS) / 2 / 3; ch 7 low/mid/high ->
-LOITER / ALT_HOLD / STABILIZE (modes confirmed in `/mavros/state`). **Which physical position
-(toward / away from the pilot) gives low or high was not confirmed, nor which lever is the arm
-switch**; check by voice (`tools/bench/rc_watch_voice.py`) before flying. Middle = set 2 / ALT_HOLD.
-**Indoors keep ch 6 away from set 1.**
+LOITER / ALT_HOLD / STABILIZE (modes confirmed in `/mavros/state`).
+
+Physical switches on our Radiomaster Pocket (confirmed 2026-12-01, radio held normally, "away" =
+toward the antenna):
+
+| Switch | Away from you | Middle | Toward you |
+| --- | --- | --- | --- |
+| **SA** (2-pos) = ch 5 **ARM** | **armed** (motors spin) | - | disarmed |
+| **SB** (3-pos) = ch 6 EKF source | **set 1 GPS: never indoors** | set 2 flow | set 3 flow |
+| **SC** (3-pos) = ch 7 flight mode | **LOITER** (pilot takeover) | ALT_HOLD | STABILIZE |
+| SD (2-pos) = ch 8 | 2000 | - | 1000, not used by the FC (the T27 buzzer button) |
+
+Indoors: SB middle, SA toward you until ready to arm.
 
 ## Software on the Pi (ROS 2 Jazzy in Docker)
 
