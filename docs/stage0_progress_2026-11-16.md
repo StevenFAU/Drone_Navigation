@@ -44,7 +44,7 @@ drone, all three distances passed.
    **Sticks OK** (18:17, `tools/bench/stick_check_voice.py`): right stick forward -> ch2 1998,
    right -> ch1 2005, left up -> ch3 2004, left right -> ch4 2012 (all as expected with `RC2_REVERSED 1`).
    **Radio loss: PASS** (18:21, props off, `tools/bench/failsafe_check_voice.py`): armed with the switch
-   in ALT_HOLD, radio off -> receiver data stopped, FC **disarmed 0.8 s later** (landed failsafe action;
+   in ALT_HOLD, radio off -> receiver data stopped, FC **disarmed about 2 s after the last radio data** (the log's "0.8 s" counts from when the script noticed the loss) (landed failsafe action;
    in flight `FS_THR_ENABLE 3` = LAND). The FC sent no status text for it, so watch the disarm, not messages.
 4. Optional: refine camera_offset `up` by measuring lens-centre and FC-board heights above the table.
 5. **Floor.** Textured mat / tape over ~2.5 x 2.5 m plus the path to the marker.
@@ -56,3 +56,16 @@ drone, all three distances passed.
 - `marker_shot.sh 1m|2m|3m`: spoken countdown, one marker photo, range test, reads the result aloud.
 - `rc_watch.py` (runs on the Pi in the `mission` container, read-only) + `rc_watch_voice.py`
   (laptop): announces every switch change, EKF set, flight mode and arming; logs to `tools/bench/rc_check.log`.
+
+## 2026-12-01: hand-carried walk test (bottom flow sensor)
+
+Props off, disarmed, EKF set 2, carried at ~1.3 m down a 21.1 m (830 in) hallway and back, logged on
+the Pi with `tools/bench/walk_log.py` (CSVs in `logs/walk/` on the laptop). Two walks: out/back read
+19.6/18.1 m and 18.8/18.6 m, ending 2.2 m and 1.2 m from the start; heading followed the path within
+~5 deg; flow quality 73-124; no dropouts. The drone read ~11% short, on the flow Y axis (forward), so
+**`FLOW_FYSCALER` -109 -> 0**. Still to do: one more walk to confirm ~21 m, and a sideways walk for
+`FLOW_FXSCALER` (-150).
+
+Also on 2026-12-01: MAVROS came up receiving scrambled data (wiring was fine);
+`docker restart dn_mavros` fixed it. **The Pi ran at 83-86 C and throttled (0xe0006) even idle**:
+fix the cooling before any flight.
