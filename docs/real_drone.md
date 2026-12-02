@@ -35,7 +35,8 @@ All 1275 original parameters are in `robot/backup/t27_params_original.parm` (and
 | `FENCE_ALT_MAX` | 30.5 m | 2.5 m | indoor ceiling; **raise it before flying outdoors** |
 | `WPNAV_SPEED` / `_UP` / `_DN` | 1000 / 250 / 150 cm/s | 100 / 100 / 75 | slow first autonomous flights |
 | `SERIAL1_OPTIONS` | 8 (swap TX/RX) | 0 | 2026-11-20: with the swap the FC heard nothing from the ELRS receiver on TELEM1 |
-| `FLOW_FYSCALER` | -109 | 0 | 2026-12-01: two hand-carried hallway walks (nose forward, 1.33 m) read 18.8 m for a 21.1 m (830 in) hallway; forward motion is on the flow Y axis. `FLOW_FXSCALER` (-150, sideways) not yet checked |
+| `FLOW_FYSCALER` | -109 | 0 | 2026-12-01: two hand-carried hallway walks (nose forward, 1.33 m) read 18.8 m for a 21.1 m (830 in) hallway; forward motion is on the flow Y axis. Confirmed by a third walk: 20.3 / 21.2 m |
+| `FLOW_FXSCALER` | -150 | -41 | 2026-12-01: sideways walk (nose at the wall, 1.42 m) read 18.7 / 18.6 m for 21.1 m on the flow X axis (same ~11% short); not yet re-walked |
 
 ### Radio link (set up 2026-11-20)
 

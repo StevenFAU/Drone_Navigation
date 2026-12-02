@@ -70,8 +70,13 @@ unusable: nose pointed along the hallway, flow quality fell to 30-60 (hallway wa
 position froze for ~30 s (flags 0x14b, vertical estimate invalid) and then jumped ~6 m, range
 briefly 2.2 m. Cause: the drone was carried tipped on its side (instructions were unclear), so
 the flow sensor and rangefinder looked at the wall; EKF3 stops fusing flow when tilted
-(`tiltOK` in `SelectFlowFusion`), hence the frozen position. Not a flight problem; redo flat, nose
-toward the wall, walking sideways.
+(`tiltOK` in `SelectFlowFusion`), hence the frozen position. Not a flight problem.
+Sideways walk redone flat (log `walk_20261202_003429.csv`): nose at the wall, motion on the flow X axis,
+18.7 m out / 18.6 m back for 21.1 m (11% short), ended 1.4 m from the start -> **`FLOW_FXSCALER`
+-150 -> -41**. Optional: one more sideways walk to confirm ~21 m.
+**Height estimate:** after the tipped walk the EKF height read ~3.3 m too high (3.3 m on the table,
+4.7 m carried at 1.4 m) for the rest of that power-up. Restart the drone before flying and check
+`/mavros/local_position/pose` z is near 0 on the ground.
 
 Also on 2026-12-01: MAVROS came up receiving scrambled data (wiring was fine);
 `docker restart dn_mavros` fixed it. **The Pi ran at 83-86 C and throttled (0xe0006) even idle**:

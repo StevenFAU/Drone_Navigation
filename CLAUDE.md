@@ -130,7 +130,7 @@ Next: camera calibration + camera_offset measurement (stage 0), then staged flig
 2026-11-16 (stage 0, partly done): camera calibrated (rational, RMS 0.18 px) and installed,
 marker range passed at 1/2/3 m; camera_offset measured 2026-11-20 ([0.14, 0, 0]). 2026-11-20: offset synced,
 radio re-paired, switch, stick and radio-loss (disarms in 0.8 s) checks passed. Left: floor mat,
-then stage 1 (manual LOITER hover). 2026-12-01: walk test -> `FLOW_FYSCALER` -109 -> 0; Pi
+then stage 1 (manual LOITER hover). 2026-12-01: walk tests -> `FLOW_FYSCALER` -109 -> 0, `FLOW_FXSCALER` -150 -> -41; Pi
 overheats (85 C, throttling): fix cooling first. If MAVROS logs only "detected remote address"
 noise after power-up, `docker restart dn_mavros`. Details and next steps: docs/stage0_progress_2026-11-16.md; voice-cued bench
 helpers in tools/bench/.
