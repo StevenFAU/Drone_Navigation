@@ -68,7 +68,10 @@ the Pi with `tools/bench/walk_log.py` (CSVs in `logs/walk/` on the laptop). Two 
 `FLOW_FXSCALER` (-150). The attempted sideways walk (log `walk_20261202_002813.csv`, t 120-178) was
 unusable: nose pointed along the hallway, flow quality fell to 30-60 (hallway walks: ~100), the EKF
 position froze for ~30 s (flags 0x14b, vertical estimate invalid) and then jumped ~6 m, range
-briefly 2.2 m. Cause not known (sensor partly covered? featureless floor?); understand it before flight.
+briefly 2.2 m. Cause: the drone was carried tipped on its side (instructions were unclear), so
+the flow sensor and rangefinder looked at the wall; EKF3 stops fusing flow when tilted
+(`tiltOK` in `SelectFlowFusion`), hence the frozen position. Not a flight problem; redo flat, nose
+toward the wall, walking sideways.
 
 Also on 2026-12-01: MAVROS came up receiving scrambled data (wiring was fine);
 `docker restart dn_mavros` fixed it. **The Pi ran at 83-86 C and throttled (0xe0006) even idle**:
