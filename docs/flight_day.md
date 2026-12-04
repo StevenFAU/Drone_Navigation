@@ -1,0 +1,142 @@
+# T27 flight day: stages 1-5 in one session
+
+Written 2026-12-04. The plan for flying the whole test ladder (`docs/real_drone.md`, "Test stages")
+in one lab session: manual hover, first GUIDED flight, marker only, waypoints, full mission. Each
+stage must pass before the next. If something happens that we can't explain, stop and read the
+logs before flying again.
+
+Who does what: **the pilot** flies and holds the radio the whole time; **you** do the physical
+steps and watch the drone; **Claude** (laptop, over the Ethernet cable) runs the software,
+starts the loggers and checks the results between flights.
+
+## Readiness (2026-12-04)
+
+| Item | Status |
+| --- | --- |
+| Stage 0 bench (camera, marker range, radio, switches, sticks, radio-loss failsafe, flow scalers) | done |
+| Mission code, indoor config | passes in the GPS-denied sim (incl. 2026-12-04 with the watchdog loaded) |
+| **Pi-failure failsafe** (was the blocker for stages 2-5) | **fixed in software 2026-12-04**: `robot/fc_scripts/pi_watchdog.lua` switches GUIDED to LAND if the Pi's heartbeat stops for 5 s. Tested in the sim. **Install it at the lab (setup step 7, ~5 min), then bench-test it on the drone (step 10)** |
+| Flight-controller params | saved copy (2026-12-01) is correct; re-read live at the lab (step 8) |
+| **Pi cooling** | 83-86 C and throttling on 12-01; on 11-16 the blower fan kept it at ~40 C, so **check the fan spins first** (step 5). Stages 2-5 need the Pi running properly |
+| Props | off since the bench work: refit and check direction (step 11) |
+| Textured floor | to lay at the lab |
+
+## What to bring
+
+| Item | Notes |
+| --- | --- |
+| **Pilot** | required for every flight, plus you as spotter |
+| Drone | battery strap |
+| **4S 3300 mAh LiPos, fully charged: as many as you have (3+)** | about 10 flights in the day. Full = 16.8 V; won't arm under **14.8 V**; lands itself at 13.97 V |
+| **LiPo charger** + LiPo-safe bag + voltage checker | recharge during the day |
+| **Radiomaster Pocket, charged** (+ its USB cable) | |
+| Spare props (both directions) + prop wrench / hex key | |
+| **Textured floor**: mats / rugs / crossing tape, about **4 m x 3 m** | covers the takeoff spot, the 1.5 m square to the left, and the path to the marker |
+| **ArUco marker** (200 mm print, ID 0) on something flat and rigid | `robot/print/aruco_4x4_id0_200mm_letter.pdf` at 100 %; the black square must measure 200 mm |
+| **Marker stand**: box / tripod / chair + tape | marker **centre 1.2 m high**, vertical, facing the takeoff spot |
+| Tape measure, floor tape | takeoff spot, waypoint corners, marker distance |
+| Laptop (charger!), USB Ethernet adapter + **Ethernet cable** | cable comes out before props spin |
+| **USB-C cable for the flight controller** | one-time watchdog install (step 7) |
+| Small screwdriver / zip ties | for the Pi's fan if it has come loose |
+| Safety glasses | for everyone in the room |
+| This plan (printed or on a phone) | |
+
+The room: clear floor ~4 m x 3 m plus ~2 m around it, ceiling over 2.5 m, nobody walking through.
+
+## Layout
+
+The drone's frame is set when it arms: x = forward along its nose, y = to its left.
+
+```
+                 marker, centre 1.2 m high, facing the drone      (3.5 m ahead)
+
+   (1.5 left, 1.5 fwd) ---- (0, 1.5 fwd)
+           |                      |
+   (1.5 left, 0)       ----   TAKEOFF (0, 0)        nose points up the page
+```
+
+Tape the takeoff spot and the three other corners of the 1.5 m square (on the drone's LEFT).
+Put the marker 3.5 m straight ahead of the takeoff spot (stage 3 uses 3 m: move it, or start
+the drone 0.5 m further forward).
+
+## A. Setup (props OFF)
+
+1. Lay the floor texture over the whole area. Tape the takeoff spot, square corners, marker spot.
+2. Radio ON first, then the drone battery. (Off: battery out first, radio off last.)
+3. Ethernet cable in; Claude connects (`nmcli con up drone-link`, `ssh group7@10.43.0.42`).
+4. Claude: containers up, MAVROS healthy (`docker restart dn_mavros` if it only logs noise).
+5. **Fan**: look at the blower fan at the back. It must spin. Claude reads the Pi
+   temperature: it should settle under ~60 C, `get_throttled` = `0x0`. If the fan is dead, fix
+   its plug / wiring before going on.
+6. Claude syncs the current code and config to the Pi (`scripts/drone_sync.sh`).
+7. **Watchdog install (one time)**: USB-C cable from the laptop to the flight controller, wait
+   15 s, Claude runs `tools/fc_install_watchdog.py` (uploads the script, sets `SCR_ENABLE 1`,
+   reboots the FC). Unplug the USB-C cable. Claude checks the Pi's MAVROS log shows
+   `PiWD: running` and `PiWD: Pi heartbeat seen`.
+8. **Live params**, read by Claude: `FS_THR_ENABLE 3`, `FENCE_ENABLE 1`, `FENCE_ALT_MAX 2.5`,
+   `FLOW_FXSCALER -41`, `FLOW_FYSCALER 0`, `FLTMODE_CH 7`, `WPNAV_SPEED 100`, `SCR_ENABLE 1`,
+   `RC_OPTIONS 32` (its "ignore MAVLink overrides" option, value 2, must be off or the radio is
+   ignored), `RC_OVERRIDE_TIME 3`.
+9. Switches: **SB middle** (flow, set 2; never away/GPS indoors), **SC away** (LOITER), **SA toward
+   you** (disarmed). Drone flat on the takeoff spot: Claude checks height z near **0**, flow quality
+   ~70+, steady heading.
+10. **Watchdog bench test** (props off, pilot's hand on SA): Claude starts the 1 m GUIDED test;
+    the drone arms and the motors spin up (no props, it stays put). Claude switches off the Pi's
+    heartbeat. Within ~5 s: `PiWD: no Pi heartbeat in GUIDED -> LAND`, then the motors stop.
+    Claude turns the heartbeat back on (`docker restart dn_mavros`). Pass = it went to LAND by
+    itself.
+11. **Motor direction** (props still off): pilot arms with SA away (LOITER), look at each motor's
+    spin direction, SA toward you. Note which motors spin CW / CCW.
+12. Battery out. **Fit the props**, each matching its motor's direction (a swapped prop flips the
+    drone at takeoff). Tighten.
+
+## B. Every flight
+
+- Battery in, drone on the takeoff spot, nose pointing forward (toward the marker). Keep it still ~30 s.
+- Claude starts the logger on the Pi (it keeps recording without the cable). **Cable out.**
+- Everyone behind the pilot, glasses on. SB middle, SC away (LOITER).
+- After landing: SA toward you, battery out, cable in; Claude checks the log; note the battery voltage.
+- Land and swap the battery at the first low-battery warning.
+
+**Taking over (stages 2-5):** **SC away = LOITER.** On this drone (ArduPilot) moving the sticks
+does **not** take control from the mission; only the switch does. The mission sees the mode
+change and stops. Middle = ALT_HOLD (holds height only), toward = STABILIZE.
+
+| What you see | Do |
+| --- | --- |
+| Drifts, slides, or circles in growing loops | **SC middle = ALT_HOLD**, steer with the right stick, land |
+| Height jumps or it climbs by itself | ALT_HOLD, or SC toward = STABILIZE, land |
+| Heading for a person / crashed with props spinning | **SA toward you = motors off at once** (drops from the air; emergency only) |
+| Radio link lost | lands by itself (`FS_THR_ENABLE 3`) |
+| Pi dies during a mission | lands by itself after 5 s (the watchdog), or take over with SC |
+
+## C. The stages
+
+Commands run on the Pi from `~/Drone_Navigation/robot`; `...` = `docker compose run --rm mission ros2 run drone_mission`. Claude starts them.
+
+| # | What | How | Pass when |
+| --- | --- | --- | --- |
+| 1 | **Manual hover** | Pilot: SC away (LOITER), arm, climb to ~1 m, hover **60 s** hands off the right stick, land. **Stay under 1.8 m** (rangefinder 2 m; the fence lands it at 2.5 m) | drift under ~0.5 m, no EKF warnings, Pi not throttling. If it drifts, fix that before stage 2 |
+| 2a | **First GUIDED** | `... hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 -p ekf_source_set:=2 -p heading_frame:=true` | takes off to 1 m, moves 1 m forward, lands |
+| 2b | **Takeover test** | same command; while it moves, pilot flips **SC away (LOITER)**, holds the hover, lands by hand | it stops and holds when the switch flips; the node logs "pilot has control" |
+| 3a | **Marker, 1.5 m** | marker 3 m ahead at 1.2 m. `... marker_approach --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml -p target_range:=1.5` | finds the marker, holds 1.5 m for 5 s, lands |
+| 3b | **Marker, 1.0 m** | same with `target_range:=1.0` | holds 1.0 m for 5 s, lands |
+| 4 | **Waypoints** | `... waypoint_navigator --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml` | each corner within ~0.3 m of its tape mark, back to takeoff, lands |
+| 5 | **Full mission** | marker back at 3.5 m. `docker compose run --rm mission` | square, then marker hold 1 m for 5 s, lands. Then repeat for the experiment runs as batteries allow |
+
+Rough timing: setup ~1 h; each stage ~15-30 min including battery swaps and log checks; ~4-6 h in all.
+
+## After the day
+
+Claude copies the logs from the Pi (`~/Drone_Navigation/logs/`), checks them, and writes up the results.
+
+## Note: `COM_RC_OVERRIDE`
+
+`COM_RC_OVERRIDE` is a **PX4** parameter; this drone runs **ArduPilot** (ArduCopter 4.6.3), which
+has no such parameter, so it can't be set. In PX4 it lets the pilot take control back just by
+moving the sticks during autonomous flight (1 = Auto modes, 2 = Offboard, **3 = both**). On
+ArduPilot the pilot takes over with the **mode switch (SC away = LOITER)**, as above. The
+ArduPilot settings that keep the radio able to do that are checked in setup step 8.
+
+The arm switch is `RC5_OPTION 154`, "arm/disarm **with AirMode**" (the T27 team's setting): full
+stabilisation even at zero throttle, which matters mostly in STABILIZE.

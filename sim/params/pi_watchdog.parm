@@ -1,0 +1,5 @@
+# Always loaded by start_sim.sh: the same Pi watchdog as the real T27 (robot/fc_scripts/pi_watchdog.lua,
+# linked into ~/ardupilot/scripts), with the T27's GCS failsafe settings.
+SCR_ENABLE 1
+FS_GCS_ENABLE 5
+FS_GCS_TIMEOUT 5

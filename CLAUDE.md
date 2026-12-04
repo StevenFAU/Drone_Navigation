@@ -134,3 +134,8 @@ then stage 1 (manual LOITER hover). 2026-12-01: walk tests -> `FLOW_FYSCALER` -1
 overheats (85 C, throttling): fix cooling first. If MAVROS logs only "detected remote address"
 noise after power-up, `docker restart dn_mavros`. Details and next steps: docs/stage0_progress_2026-11-16.md; voice-cued bench
 helpers in tools/bench/.
+2026-12-04: Pi-failure failsafe fixed with a Lua watchdog on the FC (`robot/fc_scripts/pi_watchdog.lua`, GUIDED -> LAND
+after 5 s without MAVROS's heartbeat; the sim always loads it). Install at the lab with `tools/fc_install_watchdog.py`
+(USB-C). Stages 1-5 are planned for one session: docs/flight_day.md. Sim test gotchas: the sim's marker stands at
+6 m north (don't send test flights there), SIGSTOP-ing MAVROS stalls SITL's TCP link (tumbles the drone; use
+`ros2 param set /mavros/sys heartbeat_rate 0.0` instead), and killing MAVROS makes start_sim.sh stop the whole sim.

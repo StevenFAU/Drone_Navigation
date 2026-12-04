@@ -31,8 +31,9 @@ All 1275 original parameters are in `robot/backup/t27_params_original.parm` (and
 | `EK3_SRC3_*` | all 0 (no sources) | same as set 2 | an RC6 switch position with no position, velocity or height source is a crash |
 | `FLTMODE1`, `FLTMODE2` | 1 (ACRO) | 5 (LOITER) | match the T27 docs; ACRO is a poor takeover mode |
 | `FS_THR_ENABLE` | 0 | 3 (LAND) | RC link loss did nothing |
-| `FS_GCS_ENABLE` | 0 | 5 (LAND) | meant to land if the Pi/MAVROS dies mid-mission. **Does not work as intended now**: the ELRS receiver's `RC_CHANNELS_OVERRIDE` from sysid 255 also counts as "GCS seen" (ArduPilot 4.6.3 `handle_rc_channels_override` calls `sysid_myggcs_seen`), so with the radio on a dead Pi does not trigger it. Pilot takeover is the protection; fix before autonomous flights |
+| `FS_GCS_ENABLE` | 0 | 5 (LAND) | meant to land if the Pi/MAVROS dies mid-mission. **Does not work as intended now**: the ELRS receiver's `RC_CHANNELS_OVERRIDE` from sysid 255 also counts as "GCS seen" (ArduPilot 4.6.3 `handle_rc_channels_override` calls `sysid_myggcs_seen`), so with the radio on a dead Pi does not trigger it. **Replaced 2026-12-04 by `robot/fc_scripts/pi_watchdog.lua`** (GUIDED -> LAND after `FS_GCS_TIMEOUT` 5 s without the Pi's MAVROS heartbeat; tested in the sim; install with `tools/fc_install_watchdog.py`) |
 | `FENCE_ALT_MAX` | 30.5 m | 2.5 m | indoor ceiling; **raise it before flying outdoors** |
+| `SCR_ENABLE` | 0 | 1 | runs the Pi watchdog Lua script (SD card `APM/scripts/pi_watchdog.lua`). **Set at the lab with `tools/fc_install_watchdog.py`; not yet on the drone as of 2026-12-04** |
 | `WPNAV_SPEED` / `_UP` / `_DN` | 1000 / 250 / 150 cm/s | 100 / 100 / 75 | slow first autonomous flights |
 | `SERIAL1_OPTIONS` | 8 (swap TX/RX) | 0 | 2026-11-20: with the swap the FC heard nothing from the ELRS receiver on TELEM1 |
 | `FLOW_FYSCALER` | -109 | 0 | 2026-12-01: two hand-carried hallway walks (nose forward, 1.33 m) read 18.8 m for a 21.1 m (830 in) hallway; forward motion is on the flow Y axis. Confirmed by a third walk: 20.3 / 21.2 m |

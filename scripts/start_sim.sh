@@ -25,7 +25,10 @@ fi
 
 GZ_ARG=""
 # -w: wipe ArduPilot's saved parameters every start, so options don't carry over between runs.
-AP_ARGS=(--headless -w)
+# The T27's Pi watchdog Lua script always runs (SITL reads scripts from ~/ardupilot/scripts).
+mkdir -p "$HOME/ardupilot/scripts"
+ln -sf "$(cd "$DIR/.." && pwd)/robot/fc_scripts/pi_watchdog.lua" "$HOME/ardupilot/scripts/pi_watchdog.lua"
+AP_ARGS=(--headless -w --add-param-file="$DIR/../sim/params/pi_watchdog.parm")
 for arg in "$@"; do
   case "$arg" in
     --headless)   GZ_ARG="--headless" ;;
