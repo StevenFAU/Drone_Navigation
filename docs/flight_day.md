@@ -93,6 +93,9 @@ the drone 0.5 m further forward).
 ## B. Every flight
 
 - Battery in, drone on the takeoff spot, nose pointing forward (toward the marker). Keep it still ~30 s.
+- **On the Pi: `~/Drone_Navigation/tools/preflight.sh`** (every flight, disarmed). Sets home so the 2.5 m
+  height fence uses the rangefinder, not the drifting barometer; wants fence and EKF height ~0, battery
+  over 15.5 V, no pre-arm complaints.
 - Claude starts the logger on the Pi (it keeps recording without the cable). **Cable out.**
 - Everyone behind the pilot, glasses on. SB middle, SC away (LOITER).
 - After landing: SA toward you, battery out, cable in; Claude checks the log; note the battery voltage.
