@@ -9,11 +9,11 @@
 #
 #   fly logs         follow the latest run again       fly list    all runs
 #   fly land         switch the drone to LAND now      fly clean   delete finished runs
-#   fly hb-off       stop the Pi's heartbeat (watchdog test: expect LAND within 5 s)
-#   fly hb-on        heartbeat back on
+#   fly wdtest       watchdog test, PROPS OFF: arms, cuts the Pi heartbeat, expects LAND, reports PASS/FAIL
+#   fly hb-off / hb-on   cut / restore the Pi's heartbeat by hand
 #
 # Each run starts detached (a dropped SSH / Wi-Fi link can't kill it) with its own name
-# (s2_HHMMSS ...). Ctrl-C while watching only stops watching, never the flight.
+# (s2_HHMMSS ...) and is shown until it ends. Ctrl-C only stops watching, never the flight.
 # Before a flight: SB middle, SC MIDDLE, SA toward you, throttle down. Takeover = SC away (LOITER).
 # DRY=1 fly 5   prints the command without running it.
 set -e
@@ -44,10 +44,51 @@ start() {  # start <name-prefix> <command...>
   cd "$ROBOT"
   $RUN --name "$name" mission "$@" >/dev/null 2>&1
   echo "started $name   (Ctrl-C stops watching only; takeover = SC away)"
-  docker logs -f "$name"
+  follow "$name"
 }
 
-latest() { docker ps -a --filter ancestor=drone_nav:jazzy --format '{{.Names}}' | grep -E '^(s[2-5]|bench)_' | head -1; }
+# Print a run's output as it comes and return when it ends. (docker logs -f froze on the Pi on
+# 2026-12-04, probably because the Pi's clock jumps after boot.)
+follow() {
+  local name="$1" shown=0 total
+  trap 'echo; echo "stopped watching; the run continues. Watch again: fly logs"; exit 0' INT
+  while :; do
+    total=$(docker logs "$name" 2>&1 | wc -l)
+    if [ "$total" -gt "$shown" ]; then docker logs "$name" 2>&1 | tail -n +"$((shown + 1))" | head -n "$((total - shown))"; shown=$total; fi
+    [ "$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null)" = true ] || break
+    sleep 1
+  done
+  docker logs "$name" 2>&1 | tail -n +"$((shown + 1))"
+  echo "== $name finished ($(docker inspect -f '{{.State.Status}} exit {{.State.ExitCode}}' "$name"))"
+}
+
+# Watchdog test, PROPS OFF: start the bench run, cut the Pi's heartbeat once armed, expect LAND.
+wdtest() {
+  local name="wd_$(date +%H%M%S)" before i
+  cd "$ROBOT"
+  before=$(docker logs dn_mavros 2>&1 | grep -c "no Pi heartbeat in GUIDED" || true)
+  $RUN --name "$name" mission ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
+    -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=1.0 >/dev/null 2>&1
+  echo "started $name, waiting for it to arm (props OFF, hand on SA) ..."
+  for i in $(seq 1 40); do docker logs "$name" 2>&1 | grep -q "] armed" && break; sleep 1; done
+  docker logs "$name" 2>&1 | grep -q "] armed" || { echo "it never armed:"; docker logs "$name" 2>&1 | tail -5; exit 1; }
+  echo "armed. Cutting the Pi heartbeat now; the motors should stop within ~5 s ..."
+  ros "ros2 param set /mavros/sys heartbeat_rate 0.0" >/dev/null
+  for i in $(seq 1 12); do
+    [ "$(docker logs dn_mavros 2>&1 | grep -c 'no Pi heartbeat in GUIDED')" -gt "$before" ] && break; sleep 1
+  done
+  sleep 3
+  ros "ros2 param set /mavros/sys heartbeat_rate 1.0" >/dev/null; echo "Pi heartbeat back on"
+  docker logs --tail 40 dn_mavros 2>&1 | grep -oE "PiWD: .*" | tail -3
+  if [ "$(docker logs dn_mavros 2>&1 | grep -c 'no Pi heartbeat in GUIDED')" -gt "$before" ]; then
+    echo "PASS: the watchdog switched GUIDED -> LAND"
+  else
+    echo "FAIL: no watchdog LAND seen. Disarm with SA toward you, then: fly land"
+  fi
+  ros "timeout 6 ros2 topic echo --once /mavros/state" | grep -E "^(armed|mode):" | tr "\n" " "; echo
+}
+
+latest() { docker ps -a --filter ancestor=drone_nav:jazzy --format '{{.Names}}' | grep -E '^(s[2-5]|bench|wd)_' | head -1; }
 
 case "$1" in
   bench) need_ready
@@ -62,11 +103,12 @@ case "$1" in
          start s4 ros2 run drone_mission waypoint_navigator --ros-args --params-file $CFG ;;
   5)     need_ready; need_camera
          start s5 ;;  # the mission container's default command: the full indoor mission
-  logs)  n=$(latest); [ -n "$n" ] || { echo "no runs yet"; exit 1; }; echo "== $n"; docker logs -f "$n" ;;
-  list)  docker ps -a --filter ancestor=drone_nav:jazzy --format '{{.Names}}\t{{.Status}}' | grep -E '^(s[2-5]|bench)_' || echo "no runs" ;;
-  clean) for n in $(docker ps -a --filter status=exited --format '{{.Names}}' | grep -E '^(s[2-5]|bench)_'); do docker rm "$n" >/dev/null; echo "removed $n"; done ;;
+  logs)  n=$(latest); [ -n "$n" ] || { echo "no runs yet"; exit 1; }; echo "== $n"; follow "$n" ;;
+  wdtest) need_ready; wdtest ;;
+  list)  docker ps -a --filter ancestor=drone_nav:jazzy --format '{{.Names}}\t{{.Status}}' | grep -E '^(s[2-5]|bench|wd)_' || echo "no runs" ;;
+  clean) for n in $(docker ps -a --filter status=exited --format '{{.Names}}' | grep -E '^(s[2-5]|bench|wd)_'); do docker rm "$n" >/dev/null; echo "removed $n"; done ;;
   land)  ros "ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode \"{custom_mode: LAND}\"" | grep -o "mode_sent=[A-Za-z]*" ;;
   hb-off) ros "ros2 param set /mavros/sys heartbeat_rate 0.0"; echo "Pi heartbeat OFF: armed in GUIDED, the watchdog should LAND within 5 s. Then: fly hb-on" ;;
   hb-on)  ros "ros2 param set /mavros/sys heartbeat_rate 1.0"; echo "Pi heartbeat back on" ;;
-  *)     sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *)     sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

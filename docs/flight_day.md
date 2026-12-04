@@ -125,7 +125,7 @@ Start every autonomous run **detached** (`docker compose run -d --name <name> mi
 
 `preflight` once after every power-up (starts MAVROS if needed, sets home, prints the checks), then
 `fly bench` (props off), `fly 2`, `fly 3` / `fly 3 1.0`, `fly 4`, `fly 5`. Also `fly logs`, `fly list`,
-`fly land`, `fly clean`, `fly hb-off` / `fly hb-on` (watchdog test). Runs start detached with their own
+`fly land`, `fly clean`, `fly wdtest` (watchdog test, props off), `fly hb-off` / `fly hb-on`. Runs start detached with their own
 names. Source: `tools/preflight.sh`, `tools/fly.sh` (linked into `~/.local/bin` on the Pi).
 
 ## C. The stages
