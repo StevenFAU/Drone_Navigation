@@ -98,9 +98,15 @@ the drone 0.5 m further forward).
 - After landing: SA toward you, battery out, cable in; Claude checks the log; note the battery voltage.
 - Land and swap the battery at the first low-battery warning.
 
-**Taking over (stages 2-5):** **SC away = LOITER.** On this drone (ArduPilot) moving the sticks
-does **not** take control from the mission; only the switch does. The mission sees the mode
-change and stops. Middle = ALT_HOLD (holds height only), toward = STABILIZE.
+**Taking over (stages 2-5):** before starting an autonomous run, put **SC in the MIDDLE**. The
+program switches to GUIDED itself. To take over, flip **SC away = LOITER**. ArduPilot only changes
+mode when the switch *moves*: if SC were already away, flipping it "away" would do nothing. On
+this drone moving the sticks does **not** take control from the mission; only the switch does.
+The mission sees the mode change and stops.
+
+Start every autonomous run **detached** (`docker compose run -d --name <name> mission ...`, no
+`--rm`), so a dropped SSH / Wi-Fi link can't kill the program mid-flight. Watch with
+`docker logs -f <name>` (Ctrl-C stops watching only); `docker rm <name>` afterwards.
 
 | What you see | Do |
 | --- | --- |
@@ -118,7 +124,7 @@ Commands run on the Pi from `~/Drone_Navigation/robot`; `...` = `docker compose 
 | --- | --- | --- | --- |
 | 1 | **Manual hover** | Pilot: SC away (LOITER), arm, climb to ~1 m, hover **60 s** hands off the right stick, land. **Stay under 1.8 m** (rangefinder 2 m; the fence lands it at 2.5 m) | drift under ~0.5 m, no EKF warnings, Pi not throttling. If it drifts, fix that before stage 2 |
 | 2a | **First GUIDED** | `... hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 -p ekf_source_set:=2 -p heading_frame:=true` | takes off to 1 m, moves 1 m forward, lands |
-| 2b | **Takeover test** | same command; while it moves, pilot flips **SC away (LOITER)**, holds the hover, lands by hand | it stops and holds when the switch flips; the node logs "pilot has control" |
+| 2b | **Takeover test** | same command (SC middle); while it moves, pilot flips **SC away (LOITER)**, holds the hover, lands by hand | it stops and holds when the switch flips; the node logs "pilot has control" |
 | 3a | **Marker, 1.5 m** | marker 3 m ahead at 1.2 m. `... marker_approach --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml -p target_range:=1.5` | finds the marker, holds 1.5 m for 5 s, lands |
 | 3b | **Marker, 1.0 m** | same with `target_range:=1.0` | holds 1.0 m for 5 s, lands |
 | 4 | **Waypoints** | `... waypoint_navigator --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml` | each corner within ~0.3 m of its tape mark, back to takeoff, lands |
