@@ -11,7 +11,17 @@
 #    to the takeoff spot.
 # 2. Prints what to check: fence height ~0, EKF height ~0, battery, mode, Pi temperature, and the
 #    flight controller's latest pre-arm complaint.
+# Run once after every power-up (and again before each flight if you like); then `fly ...`.
+# It also starts MAVROS if it didn't come back after a reset (seen 2026-12-04).
 set -e
+if [ "$(docker inspect -f '{{.State.Running}}' dn_mavros 2>/dev/null)" != true ]; then
+  echo "MAVROS not running: starting it ..."
+  (cd "$HOME/Drone_Navigation/robot" && docker compose up -d mavros >/dev/null 2>&1)
+fi
+for i in $(seq 1 30); do
+  docker logs --tail 400 dn_mavros 2>&1 | grep -q "Got HEARTBEAT, connected" && break; sleep 2
+done
+sleep 2
 docker exec dn_mavros bash -c '
 source /opt/ros/jazzy/setup.bash
 if ! timeout 4 ros2 topic echo --once /mavros/global_position/global 2>/dev/null | grep -q "latitude: 26"; then

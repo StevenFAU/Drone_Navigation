@@ -121,6 +121,13 @@ Start every autonomous run **detached** (`docker compose run -d --name <name> mi
 | Radio link lost | lands by itself (`FS_THR_ENABLE 3`) |
 | Pi dies during a mission | lands by itself after 5 s (the watchdog), or take over with SC |
 
+## Quick start (on the Pi)
+
+`preflight` once after every power-up (starts MAVROS if needed, sets home, prints the checks), then
+`fly bench` (props off), `fly 2`, `fly 3` / `fly 3 1.0`, `fly 4`, `fly 5`. Also `fly logs`, `fly list`,
+`fly land`, `fly clean`, `fly hb-off` / `fly hb-on` (watchdog test). Runs start detached with their own
+names. Source: `tools/preflight.sh`, `tools/fly.sh` (linked into `~/.local/bin` on the Pi).
+
 ## C. The stages
 
 Commands run on the Pi from `~/Drone_Navigation/robot`; `...` = `docker compose run --rm mission ros2 run drone_mission`. Claude starts them.
