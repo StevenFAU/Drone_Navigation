@@ -30,7 +30,10 @@ services:
       - ./config:/config
       - ../logs:/logs
       - ./config/mavros_plugins.yaml:/opt/ros/jazzy/share/mavros/launch/apm_pluginlists.yaml:ro
-    command: ros2 launch mavros apm.launch fcu_url:=/dev/ttyAMA10:921600
+    # gcs_url: QGroundControl on the laptop. MAVROS listens on UDP 14555 and answers whoever
+    # talks to it. In QGC add a UDP comm link with servers 10.43.0.42:14555 (cable) and
+    # 10.42.0.1:14555 (drone Wi-Fi). The FC's USB port didn't enumerate on the laptop (2026-12-04).
+    command: ros2 launch mavros apm.launch fcu_url:=/dev/ttyAMA10:921600 gcs_url:=udp://:14555@
     restart: unless-stopped
 
   camera:

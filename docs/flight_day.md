@@ -95,7 +95,9 @@ the drone 0.5 m further forward).
 - Battery in, drone on the takeoff spot, nose pointing forward (toward the marker). Keep it still ~30 s.
 - **On the Pi: `~/Drone_Navigation/tools/preflight.sh`** (every flight, disarmed). Sets home so the 2.5 m
   height fence uses the rangefinder, not the drifting barometer; wants fence and EKF height ~0, battery
-  over 15.5 V, no pre-arm complaints.
+  over 15.5 V, no pre-arm complaints. If it says `dn_mavros` is not running (it didn't come back after a
+  reset on 2026-12-04): `cd ~/Drone_Navigation/robot && docker compose up -d mavros`.
+- QGroundControl: UDP comm link with servers `10.43.0.42:14555` (cable) and `10.42.0.1:14555` (drone Wi-Fi).
 - Claude starts the logger on the Pi (it keeps recording without the cable). **Cable out.**
 - Everyone behind the pilot, glasses on. SB middle, SC away (LOITER).
 - After landing: SA toward you, battery out, cable in; Claude checks the log; note the battery voltage.
