@@ -20,6 +20,7 @@ import csv
 import json
 import math
 import os
+import signal
 import threading
 import time
 from datetime import datetime
@@ -31,6 +32,7 @@ from mavros_msgs.srv import CommandBool, CommandLong, CommandTOL, SetMode, Strea
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
+from rclpy.signals import SignalHandlerOptions
 
 
 class MissionError(RuntimeError):
@@ -320,9 +322,20 @@ class FlightNode(Node):
         raise NotImplementedError
 
 
+def _interrupted(signum, frame):
+    raise KeyboardInterrupt(signal.Signals(signum).name)
+
+
 def run_node(node_cls):
-    """Entry-point helper: spin callbacks in the background, run node.mission() here."""
-    rclpy.init()
+    """Entry-point helper: spin callbacks in the background, run node.mission() here.
+
+    Stopping a run (Ctrl-C, `docker stop`: SIGINT / SIGTERM) mid-flight switches the drone to LAND.
+    rclpy's own signal handlers are off: they shut ROS down before the abort code ran, so the LAND
+    request never went out and the drone kept hovering in GUIDED (found in the sim 2026-12-04).
+    """
+    rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
+    signal.signal(signal.SIGINT, _interrupted)
+    signal.signal(signal.SIGTERM, _interrupted)
     try:
         node = node_cls()
     except MissionError as e:   # bad parameters: nothing is flying yet
@@ -343,7 +356,12 @@ def run_node(node_cls):
         node.summary.update(success=False, error=str(e), failed_in=node.phase)
         raise SystemExit(1)
     except (MissionError, KeyboardInterrupt) as e:
+        # A second Ctrl-C / stop must not cut the LAND request short.
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
         msg = str(e) or type(e).__name__
+        if isinstance(e, KeyboardInterrupt):
+            msg = f'stopped ({msg})'
         node.get_logger().error(msg)
         node.summary.update(success=False, error=msg, failed_in=node.phase)
         if node.state.armed and node.state.mode in ('GUIDED', ''):

@@ -97,7 +97,8 @@ the drone 0.5 m further forward).
   height fence uses the rangefinder, not the drifting barometer; wants fence and EKF height ~0, battery
   over 15.5 V, no pre-arm complaints. If it says `dn_mavros` is not running (it didn't come back after a
   reset on 2026-12-04): `cd ~/Drone_Navigation/robot && docker compose up -d mavros`.
-- QGroundControl: UDP comm link with servers `10.43.0.42:14555` (cable) and `10.42.0.1:14555` (drone Wi-Fi).
+- QGroundControl, two ways (see "Ground station links" below): through the Pi (UDP `10.43.0.42:14555`
+  cable / `10.42.0.1:14555` drone Wi-Fi), or through the radio's Wi-Fi backpack (works even if the Pi dies).
 - Claude starts the logger on the Pi (it keeps recording without the cable). **Cable out.**
 - Everyone behind the pilot, glasses on. SB middle, SC away (LOITER).
 - After landing: SA toward you, battery out, cable in; Claude checks the log; note the battery voltage.
@@ -109,9 +110,14 @@ mode when the switch *moves*: if SC were already away, flipping it "away" would 
 this drone moving the sticks does **not** take control from the mission; only the switch does.
 The mission sees the mode change and stops.
 
-Start every autonomous run **detached** (`docker compose run -d --name <name> mission ...`, no
-`--rm`), so a dropped SSH / Wi-Fi link can't kill the program mid-flight. Watch with
-`docker logs -f <name>` (Ctrl-C stops watching only); `docker rm <name>` afterwards.
+Start every autonomous run **detached** (`fly ...` does), so a dropped SSH / Wi-Fi link can't kill
+the program mid-flight. Ctrl-C in `fly` only stops watching.
+
+**Stopping a run from the Pi:** `fly stop` (or `docker stop <name>`) switches the drone to **LAND**;
+the motors stop once it has touched down. They do not cut out in the air. Before 2026-12-04 a
+stopped run left the drone hovering in GUIDED (ROS shut down before the LAND request went out);
+fixed in `flight_base.run_node` and sim-tested (Ctrl-C twice, SIGTERM, and a mode switch to LOITER
+mid-flight: LAND within ~1 s / pilot keeps LOITER). Motors off at once is only **SA toward you**.
 
 | What you see | Do |
 | --- | --- |
@@ -121,11 +127,23 @@ Start every autonomous run **detached** (`docker compose run -d --name <name> mi
 | Radio link lost | lands by itself (`FS_THR_ENABLE 3`) |
 | Pi dies during a mission | lands by itself after 5 s (the watchdog), or take over with SC |
 
+## Ground station links
+
+| Link | How | Note |
+| --- | --- | --- |
+| QGC through the Pi, cable | UDP comm link, server `10.43.0.42:14555` | verified 2026-12-04 |
+| QGC through the Pi, drone Wi-Fi | laptop on the `raspberrypi` hotspot, server `10.42.0.1:14555` | same MAVROS port; dies if the Pi dies |
+| QGC through the radio (ELRS backpack Wi-Fi) | Radio: ExpressLRS Lua > **Backpack** > **Telemetry = WiFi** (not "WiFi Connectivity > Enable Backpack WiFi": that is firmware-update mode). Laptop joins `ExpressLRS TX Backpack ...` (password `expresslrs`), QGC autoconnects on UDP 14550 | independent of the Pi. Needs ELRS 3.5+ / backpack 1.5+. Slow (radio link telemetry) |
+| Radio USB-C to laptop | **not possible**: ELRS MAVLink over USB doesn't work with an internal module like the Pocket's | use the backpack Wi-Fi |
+
+QGC's own heartbeat (type GCS) does not satisfy the Pi watchdog, which only counts MAVROS's
+onboard-controller heartbeat. Don't enable a joystick in QGC.
+
 ## Quick start (on the Pi)
 
 `preflight` once after every power-up (starts MAVROS if needed, sets home, prints the checks), then
 `fly bench` (props off), `fly 2`, `fly 3` / `fly 3 1.0`, `fly 4`, `fly 5`. Also `fly logs`, `fly list`,
-`fly land`, `fly clean`, `fly wdtest` (watchdog test, props off), `fly hb-off` / `fly hb-on`. Runs start detached with their own
+`fly stop` (LAND + end the run), `fly land`, `fly clean`, `fly wdtest` (watchdog test, props off), `fly hb-off` / `fly hb-on`. Runs start detached with their own
 names. Source: `tools/preflight.sh`, `tools/fly.sh` (linked into `~/.local/bin` on the Pi).
 
 ## C. The stages

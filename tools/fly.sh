@@ -8,12 +8,14 @@
 #   fly 5            stage 5: full mission (square, then marker hold 1 m for 5 s)
 #
 #   fly logs         follow the latest run again       fly list    all runs
+#   fly stop         LAND now and end the running run (the motors stop once it has landed)
 #   fly land         switch the drone to LAND now      fly clean   delete finished runs
 #   fly wdtest       watchdog test, PROPS OFF: arms, cuts the Pi heartbeat, expects LAND, reports PASS/FAIL
 #   fly hb-off / hb-on   cut / restore the Pi's heartbeat by hand
 #
 # Each run starts detached (a dropped SSH / Wi-Fi link can't kill it) with its own name
 # (s2_HHMMSS ...) and is shown until it ends. Ctrl-C only stops watching, never the flight.
+# Stopping a run (fly stop, docker stop) mid-flight makes it LAND (sim-tested 2026-12-04).
 # Before a flight: SB middle, SC MIDDLE, SA toward you, throttle down. Takeover = SC away (LOITER).
 # DRY=1 fly 5   prints the command without running it.
 set -e
@@ -107,8 +109,11 @@ case "$1" in
   wdtest) need_ready; wdtest ;;
   list)  docker ps -a --filter ancestor=drone_nav:jazzy --format '{{.Names}}\t{{.Status}}' | grep -E '^(s[2-5]|bench|wd)_' || echo "no runs" ;;
   clean) for n in $(docker ps -a --filter status=exited --format '{{.Names}}' | grep -E '^(s[2-5]|bench|wd)_'); do docker rm "$n" >/dev/null; echo "removed $n"; done ;;
+  stop)  ros "ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode \"{custom_mode: LAND}\"" | grep -o "mode_sent=[A-Za-z]*"
+         for n in $(docker ps --format '{{.Names}}' | grep -E '^(s[2-5]|bench|wd)_'); do docker stop -t 15 "$n" >/dev/null; echo "stopped $n"; done
+         echo "LAND sent: it comes down and the motors stop when it touches down. Disarm now: SA toward you" ;;
   land)  ros "ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode \"{custom_mode: LAND}\"" | grep -o "mode_sent=[A-Za-z]*" ;;
   hb-off) ros "ros2 param set /mavros/sys heartbeat_rate 0.0"; echo "Pi heartbeat OFF: armed in GUIDED, the watchdog should LAND within 5 s. Then: fly hb-on" ;;
   hb-on)  ros "ros2 param set /mavros/sys heartbeat_rate 1.0"; echo "Pi heartbeat back on" ;;
-  *)     sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *)     sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
