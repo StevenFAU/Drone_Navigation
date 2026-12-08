@@ -25,9 +25,9 @@ if [ ! -e $FRESH ] || [ "$(docker inspect -f '{{.State.Running}}' dn_mavros 2>/d
   touch $FRESH
 fi
 for i in $(seq 1 30); do
-  docker logs dn_mavros 2>&1 | grep -q "Got HEARTBEAT, connected" && break; sleep 2
+  timeout 5 docker logs dn_mavros 2>&1 | grep -q "Got HEARTBEAT, connected" && break; sleep 2
 done
-if ! docker logs dn_mavros 2>&1 | grep -q "Got HEARTBEAT, connected"; then
+if ! timeout 5 docker logs dn_mavros 2>&1 | grep -q "Got HEARTBEAT, connected"; then
   echo "!! MAVROS hears nothing from the flight controller. Unplug the drone's power for 5 s, plug it"
   echo "   back in, wait 1 min, run preflight again (2026-12-07: the FC sent 0 bytes after one power-up)."
   rm -f $FRESH; exit 1
@@ -35,7 +35,7 @@ fi
 sleep 2
 docker exec dn_mavros bash -c '
 source /opt/ros/jazzy/setup.bash
-if ! timeout 4 ros2 topic echo --once /mavros/global_position/global 2>/dev/null | grep -q "latitude: 26"; then
+if ! timeout 8 ros2 topic echo --once /mavros/global_position/global 2>/dev/null | grep -q "latitude: 26"; then
   ros2 topic pub --once -w 1 /mavros/global_position/set_gp_origin geographic_msgs/msg/GeoPointStamped \
     "{position: {latitude: 26.37, longitude: -80.10, altitude: 0.0}}" >/dev/null 2>&1
   echo "EKF origin set"
@@ -50,4 +50,6 @@ printf "battery (want >15.5 V):  "; timeout 8 ros2 topic echo --once /mavros/bat
 timeout 6 ros2 topic echo --once /mavros/state | grep -E "^(armed|mode):" | tr "\n" " "; echo
 '
 echo "Pi: $(vcgencmd measure_temp) $(vcgencmd get_throttled)"
-echo "pre-arm complaints, last 35 s (want none): $(docker logs --since 35s dn_mavros 2>&1 | grep -o "PreArm: .*" | sort -u | tr "\n" " ")"
+# Small --tail with a timeout: `docker logs --since` hung on the Pi (2026-12-07) and the whole log is
+# unreliable after a power-up (see above). Pre-arm complaints repeat every ~30 s.
+echo "recent pre-arm complaints (want none): $(timeout 5 docker logs --tail 60 dn_mavros 2>&1 | grep -o "PreArm: .*" | sort -u | tr "\n" " ")"

@@ -29,7 +29,9 @@ need_ready() {
   if [ "$(docker inspect -f '{{.State.Running}}' dn_mavros 2>/dev/null)" != true ]; then
     echo "MAVROS (dn_mavros) is not running: run  preflight  first"; exit 1
   fi
-  if ! ros "timeout 4 ros2 topic echo --once /mavros/global_position/global" 2>/dev/null | grep -q "latitude: 26"; then
+  # one message within 8 s, tried twice: a 4 s single try gave a false "no home" on a busy Pi (12-07)
+  if ! ros "timeout 8 ros2 topic echo --once /mavros/global_position/global" 2>/dev/null | grep -q "latitude: 26" && \
+     ! ros "timeout 8 ros2 topic echo --once /mavros/global_position/global" 2>/dev/null | grep -q "latitude: 26"; then
     echo "No home point since the last power-up: run  preflight  first"; exit 1
   fi
 }
@@ -55,12 +57,12 @@ follow() {
   local name="$1" shown=0 total
   trap 'echo; echo "stopped watching; the run continues. Watch again: fly logs"; exit 0' INT
   while :; do
-    total=$(docker logs "$name" 2>&1 | wc -l)
-    if [ "$total" -gt "$shown" ]; then docker logs "$name" 2>&1 | tail -n +"$((shown + 1))" | head -n "$((total - shown))"; shown=$total; fi
+    total=$(timeout 5 docker logs "$name" 2>&1 | wc -l)
+    if [ "$total" -gt "$shown" ]; then timeout 5 docker logs "$name" 2>&1 | tail -n +"$((shown + 1))" | head -n "$((total - shown))"; shown=$total; fi
     [ "$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null)" = true ] || break
     sleep 1
   done
-  docker logs "$name" 2>&1 | tail -n +"$((shown + 1))"
+  timeout 5 docker logs "$name" 2>&1 | tail -n +"$((shown + 1))"
   echo "== $name finished ($(docker inspect -f '{{.State.Status}} exit {{.State.ExitCode}}' "$name"))"
 }
 
@@ -68,7 +70,7 @@ follow() {
 wdtest() {
   local name="wd_$(date +%H%M%S)" before i
   cd "$ROBOT"
-  before=$(docker logs dn_mavros 2>&1 | grep -c "no Pi heartbeat in GUIDED" || true)
+  before=$(timeout 5 docker logs dn_mavros 2>&1 | grep -c "no Pi heartbeat in GUIDED" || true)
   $RUN --name "$name" mission ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
     -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=1.0 >/dev/null 2>&1
   echo "started $name, waiting for it to arm (props OFF, hand on SA) ..."
@@ -77,15 +79,15 @@ wdtest() {
   echo "armed. Cutting the Pi heartbeat now; the motors should stop within ~5 s ..."
   ros "ros2 param set /mavros/sys heartbeat_rate 0.0" >/dev/null
   for i in $(seq 1 12); do
-    [ "$(docker logs dn_mavros 2>&1 | grep -c 'no Pi heartbeat in GUIDED')" -gt "$before" ] && break; sleep 1
+    [ "$(timeout 5 docker logs dn_mavros 2>&1 | grep -c 'no Pi heartbeat in GUIDED')" -gt "$before" ] && break; sleep 1
   done
   sleep 3
   ros "ros2 param set /mavros/sys heartbeat_rate 1.0" >/dev/null; echo "Pi heartbeat back on"
-  docker logs --tail 60 dn_mavros 2>&1 | grep -oE "PiWD: .*" | tail -3
+  timeout 5 docker logs --tail 60 dn_mavros 2>&1 | grep -oE "PiWD: .*" | tail -3
   # preflight gives MAVROS a fresh log each power-up (full `docker logs` is reliable then); the
   # mission's own log is a second witness: it saw the mode leave GUIDED for LAND.
-  if [ "$(docker logs dn_mavros 2>&1 | grep -c 'no Pi heartbeat in GUIDED')" -gt "$before" ] || \
-     { docker logs --tail 60 dn_mavros 2>&1 | grep -q 'no Pi heartbeat in GUIDED' && \
+  if [ "$(timeout 5 docker logs dn_mavros 2>&1 | grep -c 'no Pi heartbeat in GUIDED')" -gt "$before" ] || \
+     { timeout 5 docker logs --tail 60 dn_mavros 2>&1 | grep -q 'no Pi heartbeat in GUIDED' && \
        docker logs "$name" 2>&1 | grep -q 'mode changed to LAND'; }; then
     echo "PASS: the watchdog switched GUIDED -> LAND"
   else
