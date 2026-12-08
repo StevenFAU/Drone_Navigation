@@ -72,8 +72,8 @@ wdtest() {
   $RUN --name "$name" mission ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
     -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=1.0 >/dev/null 2>&1
   echo "started $name, waiting for it to arm (props OFF, hand on SA) ..."
-  for i in $(seq 1 40); do docker logs "$name" 2>&1 | grep -q "] armed" && break; sleep 1; done
-  docker logs "$name" 2>&1 | grep -q "] armed" || { echo "it never armed:"; docker logs "$name" 2>&1 | tail -5; exit 1; }
+  for i in $(seq 1 40); do docker logs "$name" 2>&1 | grep -q "]: armed" && break; sleep 1; done
+  docker logs "$name" 2>&1 | grep -q "]: armed" || { echo "it never armed:"; docker logs "$name" 2>&1 | tail -5; exit 1; }
   echo "armed. Cutting the Pi heartbeat now; the motors should stop within ~5 s ..."
   ros "ros2 param set /mavros/sys heartbeat_rate 0.0" >/dev/null
   for i in $(seq 1 12); do
