@@ -12,15 +12,26 @@
 # 2. Prints what to check: fence height ~0, EKF height ~0, battery, mode, Pi temperature, and the
 #    flight controller's latest pre-arm complaint.
 # Run once after every power-up (and again before each flight if you like); then `fly ...`.
-# It also starts MAVROS if it didn't come back after a reset (seen 2026-12-04).
+# It also (re)starts MAVROS once per power-up with a fresh container, so its log is in order:
+# the Pi has no clock battery, its clock starts behind the old log's time stamps after a power-up,
+# and Docker's log reader then silently drops the newest lines (2026-12-07: `docker logs` missed
+# the watchdog's LAND line; it also froze `docker logs -f` on 12-04). A fresh MAVROS also fixes the
+# "only logs noise after power-up" case. /dev/shm is emptied at every boot.
 set -e
-if [ "$(docker inspect -f '{{.State.Running}}' dn_mavros 2>/dev/null)" != true ]; then
-  echo "MAVROS not running: starting it ..."
-  (cd "$HOME/Drone_Navigation/robot" && docker compose up -d mavros >/dev/null 2>&1)
+FRESH=/dev/shm/dn_mavros_fresh
+if [ ! -e $FRESH ] || [ "$(docker inspect -f '{{.State.Running}}' dn_mavros 2>/dev/null)" != true ]; then
+  echo "starting MAVROS fresh for this power-up ..."
+  (cd "$HOME/Drone_Navigation/robot" && docker compose up -d --force-recreate mavros >/dev/null 2>&1)
+  touch $FRESH
 fi
 for i in $(seq 1 30); do
-  docker logs --tail 400 dn_mavros 2>&1 | grep -q "Got HEARTBEAT, connected" && break; sleep 2
+  docker logs dn_mavros 2>&1 | grep -q "Got HEARTBEAT, connected" && break; sleep 2
 done
+if ! docker logs dn_mavros 2>&1 | grep -q "Got HEARTBEAT, connected"; then
+  echo "!! MAVROS hears nothing from the flight controller. Unplug the drone's power for 5 s, plug it"
+  echo "   back in, wait 1 min, run preflight again (2026-12-07: the FC sent 0 bytes after one power-up)."
+  rm -f $FRESH; exit 1
+fi
 sleep 2
 docker exec dn_mavros bash -c '
 source /opt/ros/jazzy/setup.bash

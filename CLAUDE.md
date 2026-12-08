@@ -142,4 +142,5 @@ after 5 s without MAVROS's heartbeat; the sim always loads it). Install at the l
 2026-12-07: QGC links to the drone through MAVROS UDP 14555 (cable 10.43.0.42, hotspot 10.42.0.1), see flight_day.md
 "Ground station links". Stopping a mission run (SIGINT/SIGTERM) now LANDs (rclpy signal handlers were shutting ROS down
 first). The Pi has no RTC: its clock jumps back at boot, so `docker logs` output is out of order across boots (sorted by
-time stamp; `--since`/`--tail` mislead). FC silent on ttyAMA10 after a power-up = full power cycle of the drone.
+time stamp; Docker drops the newest lines when reading the whole log). preflight.sh recreates dn_mavros once per
+power-up (marker in /dev/shm) so its log is fresh; use small `--tail` on older containers. FC silent on ttyAMA10 after a power-up = full power cycle of the drone.

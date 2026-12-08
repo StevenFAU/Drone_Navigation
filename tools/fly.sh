@@ -81,8 +81,12 @@ wdtest() {
   done
   sleep 3
   ros "ros2 param set /mavros/sys heartbeat_rate 1.0" >/dev/null; echo "Pi heartbeat back on"
-  docker logs --tail 40 dn_mavros 2>&1 | grep -oE "PiWD: .*" | tail -3
-  if [ "$(docker logs dn_mavros 2>&1 | grep -c 'no Pi heartbeat in GUIDED')" -gt "$before" ]; then
+  docker logs --tail 60 dn_mavros 2>&1 | grep -oE "PiWD: .*" | tail -3
+  # preflight gives MAVROS a fresh log each power-up (full `docker logs` is reliable then); the
+  # mission's own log is a second witness: it saw the mode leave GUIDED for LAND.
+  if [ "$(docker logs dn_mavros 2>&1 | grep -c 'no Pi heartbeat in GUIDED')" -gt "$before" ] || \
+     { docker logs --tail 60 dn_mavros 2>&1 | grep -q 'no Pi heartbeat in GUIDED' && \
+       docker logs "$name" 2>&1 | grep -q 'mode changed to LAND'; }; then
     echo "PASS: the watchdog switched GUIDED -> LAND"
   else
     echo "FAIL: no watchdog LAND seen. Disarm with SA toward you, then: fly land"
