@@ -52,4 +52,9 @@ timeout 6 ros2 topic echo --once /mavros/state | grep -E "^(armed|mode):" | tr "
 echo "Pi: $(vcgencmd measure_temp) $(vcgencmd get_throttled)"
 # Small --tail with a timeout: `docker logs --since` hung on the Pi (2026-12-07) and the whole log is
 # unreliable after a power-up (see above). Pre-arm complaints repeat every ~30 s.
-echo "recent pre-arm complaints (want none): $(timeout 5 docker logs --tail 60 dn_mavros 2>&1 | grep -o "PreArm: .*" | sort -u | tr "\n" " ")"
+# Only lines whose ROS time stamp is from the last 40 s (the tail can hold old ones: on 12-07 it
+# showed a radio failsafe that had cleared 7 minutes earlier).
+NOW=$(date +%s)
+echo "pre-arm complaints, last 40 s (want none): $(timeout 5 docker logs --tail 200 dn_mavros 2>&1 | grep "PreArm: " \
+  | awk -v now="$NOW" 'match($0, /\[[0-9]+\.[0-9]+\]/) { t = substr($0, RSTART + 1, RLENGTH - 2) + 0; if (now - t < 40) print }' \
+  | grep -o "PreArm: .*" | sort -u | tr "\n" " ")"
