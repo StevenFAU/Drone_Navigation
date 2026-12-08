@@ -136,6 +136,14 @@ mid-flight: LAND within ~1 s / pilot keeps LOITER). Motors off at once is only *
 | QGC through the radio (ELRS backpack Wi-Fi) | Radio: ExpressLRS Lua > **Backpack** > **Telemetry = WiFi** (not "WiFi Connectivity > Enable Backpack WiFi": that is firmware-update mode). Laptop joins `ExpressLRS TX Backpack ...` (password `expresslrs`), QGC autoconnects on UDP 14550 | independent of the Pi. Needs ELRS 3.5+ / backpack 1.5+. Slow (radio link telemetry) |
 | Radio USB-C to laptop | **not possible**: ELRS MAVLink over USB doesn't work with an internal module like the Pocket's | use the backpack Wi-Fi |
 
+Lessons from 2026-12-07: connect **one** QGC link at a time (MAVROS answers whoever spoke last).
+While the laptop is on the drone hotspot it has no internet (Claude goes offline). If the laptop's
+Wi-Fi drops back to another network, QGC keeps the vehicle on the dead link ("Comms Lost") even
+after a cable link is added: restart QGC. The laptop's QGC has `drone wifi` (port 14551) and
+`drone cable` (port 14552, connects on start). After one power-up the flight controller sent
+nothing on the Pi's serial line (0 bytes; MAVROS stuck at "VER: request timeout") and a MAVROS
+restart didn't help: unplug the drone's power for 5 s and plug it back in.
+
 QGC's own heartbeat (type GCS) does not satisfy the Pi watchdog, which only counts MAVROS's
 onboard-controller heartbeat. Don't enable a joystick in QGC.
 

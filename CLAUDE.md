@@ -139,3 +139,7 @@ after 5 s without MAVROS's heartbeat; the sim always loads it). Install at the l
 (USB-C). Stages 1-5 are planned for one session: docs/flight_day.md. Sim test gotchas: the sim's marker stands at
 6 m north (don't send test flights there), SIGSTOP-ing MAVROS stalls SITL's TCP link (tumbles the drone; use
 `ros2 param set /mavros/sys heartbeat_rate 0.0` instead), and killing MAVROS makes start_sim.sh stop the whole sim.
+2026-12-07: QGC links to the drone through MAVROS UDP 14555 (cable 10.43.0.42, hotspot 10.42.0.1), see flight_day.md
+"Ground station links". Stopping a mission run (SIGINT/SIGTERM) now LANDs (rclpy signal handlers were shutting ROS down
+first). The Pi has no RTC: its clock jumps back at boot, so `docker logs` output is out of order across boots (sorted by
+time stamp; `--since`/`--tail` mislead). FC silent on ttyAMA10 after a power-up = full power cycle of the drone.
