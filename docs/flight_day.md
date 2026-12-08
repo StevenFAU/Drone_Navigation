@@ -127,6 +127,28 @@ mid-flight: LAND within ~1 s / pilot keeps LOITER). Motors off at once is only *
 | Radio link lost | lands by itself (`FS_THR_ENABLE 3`) |
 | Pi dies during a mission | lands by itself after 5 s (the watchdog), or take over with SC |
 
+## Before the flight day (done / left), 2026-12-07
+
+Done on the real drone: watchdog bench test (`fly wdtest` PASS), Pi heat under the full stage 3/5
+load (`tools/bench/load_test.py`: camera + marker tracker + MAVROS, flat at 46-48 C, no
+throttling, tracker ~10 fps), FC safety and logging params read live (FC logs every armed run to
+its SD card), QGC over the cable. Done in the sim: full indoor mission, stages 2 and 3, stopping a
+run mid-flight (LAND), takeover by mode switch, Pi heartbeat loss (12-04), marker never found
+(one full turn, LAND), marker lost mid-approach (LAND after 8 s).
+
+Left, on the bench (props off, `preflight` first):
+1. **Takeover with the real switch**: `fly bench`, after "armed" flip SC away. Want "pilot has
+   control" and mode LOITER. Then SA toward you.
+2. **fly stop**: `fly bench`, then in a second SSH `fly stop`. Want "stopped (SIGINT/SIGTERM)",
+   "switching to LAND".
+3. **Over Wi-Fi only** (cable out, laptop on the `raspberrypi` hotspot): SSH `group7@10.42.0.1`,
+   QGC link `drone wifi`, `fly bench`, then switch the laptop's Wi-Fi off mid-run; back on,
+   `fly logs` shows the run finished normally.
+4. **Marker through the real tracker**: `docker compose run --rm mission python3
+   /tools/bench/load_test.py 120` with the marker held 1.5 m and 1.0 m in front of the camera
+   (tape-measured): the printed range should match within ~5 cm.
+5. Motor directions, then props on (setup steps 11-12). Charge every battery.
+
 ## Ground station links
 
 | Link | How | Note |
