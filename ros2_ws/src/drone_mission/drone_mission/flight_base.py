@@ -174,8 +174,14 @@ class FlightNode(Node):
         that's the pilot flipping the RC mode switch; never fight it."""
         if self.expect_guided and self.state.mode and self.state.mode != 'GUIDED':
             self.expect_guided = False
-            raise PilotTakeover(f'mode changed to {self.state.mode}: pilot has control, '
-                                'mission stopped')
+            # The program can't see why the mode changed. On the T27, ALT_HOLD can also come from
+            # the flight controller's EKF failsafe (FS_EKF_ACTION 2), and LAND from a failsafe or
+            # `fly stop` (2026-12-09: stage 4 stopped on an ALT_HOLD nobody switched to).
+            why = {'ALT_HOLD': 'the pilot (SC middle) or the EKF failsafe',
+                   'LAND': 'a failsafe, fly stop/land, or the pilot',
+                   }.get(self.state.mode, 'the pilot')
+            raise PilotTakeover(f'mode changed to {self.state.mode} by {why}: mission stopped, '
+                                'not commanding the drone any more')
 
     def wait_for(self, condition, timeout, what):
         self.get_logger().info(f'waiting for {what}...')

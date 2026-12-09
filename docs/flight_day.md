@@ -184,7 +184,7 @@ Commands run on the Pi from `~/Drone_Navigation/robot`; `...` = `docker compose 
 | --- | --- | --- | --- |
 | 1 | **Manual hover** | Pilot: SC away (LOITER), arm, climb to ~1 m, hover **60 s** hands off the right stick, land. **Stay under 1.8 m** (rangefinder 2 m; the fence lands it at 2.5 m) | drift under ~0.5 m, no EKF warnings, Pi not throttling. If it drifts, fix that before stage 2 |
 | 2a | **First GUIDED** | `... hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 -p ekf_source_set:=2 -p heading_frame:=true` | takes off to 1 m, moves 1 m forward, lands |
-| 2b | **Takeover test** | same command (SC middle); while it moves, pilot flips **SC away (LOITER)**, holds the hover, lands by hand | it stops and holds when the switch flips; the node logs "pilot has control" |
+| 2b | **Takeover test** | same command (SC middle); while it moves, pilot flips **SC away (LOITER)**, holds the hover, lands by hand | it stops and holds when the switch flips; the node logs "mode changed to LOITER by the pilot" |
 | 3a | **Marker, 1.5 m** | marker 3 m ahead at 1.2 m. `... marker_approach --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml -p target_range:=1.5` | finds the marker, holds 1.5 m for 5 s, lands |
 | 3b | **Marker, 1.0 m** | same with `target_range:=1.0` | holds 1.0 m for 5 s, lands |
 | 4 | **Waypoints** | `... waypoint_navigator --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml` | each corner within ~0.3 m of its tape mark, back to takeoff, lands |
