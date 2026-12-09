@@ -27,7 +27,7 @@ from datetime import datetime
 
 import rclpy
 from geometry_msgs.msg import PoseStamped
-from mavros_msgs.msg import PositionTarget, State
+from mavros_msgs.msg import PositionTarget, State, StatusText
 from mavros_msgs.srv import CommandBool, CommandLong, CommandTOL, SetMode, StreamRate
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
@@ -45,7 +45,11 @@ class PilotTakeover(MissionError):
 
 REC_FIELDS = ['range', 'lateral', 'height', 'bearing_deg', 'seen', 'ctrl',
               'marker_x', 'marker_y', 'marker_z', 'target_x', 'target_y',
-              'cmd_vx', 'cmd_vy', 'cmd_vz', 'cmd_yaw_rate_deg']
+              'cmd_vx', 'cmd_vy', 'cmd_vz', 'cmd_yaw_rate_deg', 'fc_msg']
+
+# Modes only the pilot's SC switch selects on the T27. Every automatic failsafe (radio, battery,
+# fence, EKF since FS_EKF_ACTION 1 on 2026-12-09, the Pi watchdog) and `fly stop` go to LAND.
+PILOT_MODES = ('LOITER', 'ALT_HOLD', 'STABILIZE')
 
 
 def yaw_of(q):
@@ -84,6 +88,10 @@ class FlightNode(Node):
 
         # Best-effort QoS matches any MAVROS publisher.
         self.create_subscription(State, '/mavros/state', self._on_state, qos_profile_sensor_data)
+        # The flight controller's text messages (failsafes, pre-arm complaints), into the run output
+        # and the run log: ArduPilot says e.g. "EKF Failsafe: changed to LAND Mode".
+        self.fc_msgs = []         # (time.time(), text)
+        self.create_subscription(StatusText, '/mavros/statustext/recv', self._on_fc_text, 10)
         self.create_subscription(PoseStamped, '/mavros/local_position/pose', self._on_pose,
                                  qos_profile_sensor_data)
         # Ground truth from the sim (nothing publishes these on the real drone).
@@ -117,7 +125,18 @@ class FlightNode(Node):
         return self.get_parameter(name).value
 
     def _on_state(self, msg):
+        if msg.mode != self.state.mode and self.state.mode:
+            self.get_logger().info(f'flight mode {self.state.mode} -> {msg.mode}')
         self.state = msg
+
+    def _on_fc_text(self, msg):
+        self.fc_msgs.append((time.time(), msg.text))
+        self.rec['fc_msg'] = msg.text
+        self.get_logger().warning(f'FC: {msg.text}') if msg.severity <= 4 else \
+            self.get_logger().info(f'FC: {msg.text}')
+
+    def recent_fc_msgs(self, seconds=5.0):
+        return [t for (when, t) in self.fc_msgs if time.time() - when < seconds]
 
     def _on_pose(self, msg):
         self.pose = msg.pose
@@ -170,18 +189,25 @@ class FlightNode(Node):
         return future.result()
 
     def check_pilot(self):
-        """Raise PilotTakeover if the mode left GUIDED while we were flying. On the real drone
-        that's the pilot flipping the RC mode switch; never fight it."""
+        """Raise PilotTakeover if the mode left GUIDED while we were flying, saying who did it:
+        LOITER / ALT_HOLD / STABILIZE can only be the pilot's SC switch; LAND is a failsafe or
+        `fly stop` (the flight controller's own message, if it sent one, is quoted). Never fight it."""
         if self.expect_guided and self.state.mode and self.state.mode != 'GUIDED':
             self.expect_guided = False
-            # The program can't see why the mode changed. On the T27, ALT_HOLD can also come from
-            # the flight controller's EKF failsafe (FS_EKF_ACTION 2), and LAND from a failsafe or
-            # `fly stop` (2026-12-09: stage 4 stopped on an ALT_HOLD nobody switched to).
-            why = {'ALT_HOLD': 'the pilot (SC middle) or the EKF failsafe',
-                   'LAND': 'a failsafe, fly stop/land, or the pilot',
-                   }.get(self.state.mode, 'the pilot')
-            raise PilotTakeover(f'mode changed to {self.state.mode} by {why}: mission stopped, '
-                                'not commanding the drone any more')
+            mode = self.state.mode
+            time.sleep(0.5)                      # let the flight controller's message arrive
+            fc = '; '.join(self.recent_fc_msgs()) or 'no message from the flight controller'
+            if mode in PILOT_MODES:
+                who = 'PILOT TAKEOVER (SC switch)'
+            elif mode == 'LAND':
+                who = 'FAILSAFE or fly stop/land, the drone is landing itself'
+            else:
+                who = 'unexpected mode change'
+            self.summary['stopped_by'] = who
+            self.summary['stop_mode'] = mode
+            self.summary['fc_messages'] = self.recent_fc_msgs(10.0)
+            raise PilotTakeover(f'{who}: mode {mode} ({fc}). Mission stopped, not commanding '
+                                'the drone any more')
 
     def wait_for(self, condition, timeout, what):
         self.get_logger().info(f'waiting for {what}...')
