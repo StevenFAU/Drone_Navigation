@@ -104,6 +104,13 @@ the drone 0.5 m further forward).
 - After landing: SA toward you, battery out, cable in; Claude checks the log; note the battery voltage.
 - Land and swap the battery at the first low-battery warning.
 
+**Throttle stick at the MIDDLE once it is in the air (stages 2-5).** The program arms and takes off
+with the throttle stick down, but as soon as the drone is up the pilot moves the stick to the
+middle and keeps it there. In GUIDED the stick does nothing; the moment the mode changes (a
+takeover, or the EKF failsafe, which switches to ALT_HOLD on this drone) the stick sets the climb
+rate again, and **stick down = descend at full speed**. On 2026-12-09 stage 4 the EKF failsafe hit
+at ~2.2 m with the stick down and the drone dropped to the floor in about a second.
+
 **Taking over (stages 2-5):** before starting an autonomous run, put **SC in the MIDDLE**. The
 program switches to GUIDED itself. To take over, flip **SC away = LOITER**. ArduPilot only changes
 mode when the switch *moves*: if SC were already away, flipping it "away" would do nothing. On
@@ -187,7 +194,7 @@ Commands run on the Pi from `~/Drone_Navigation/robot`; `...` = `docker compose 
 | 2b | **Takeover test** | same command (SC middle); while it moves, pilot flips **SC away (LOITER)**, holds the hover, lands by hand | it stops and holds when the switch flips; the node logs "mode changed to LOITER by the pilot" |
 | 3a | **Marker, 1.5 m** | marker 3 m ahead at 1.2 m. `... marker_approach --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml -p target_range:=1.5` | finds the marker, holds 1.5 m for 5 s, lands |
 | 3b | **Marker, 1.0 m** | same with `target_range:=1.0` | holds 1.0 m for 5 s, lands |
-| 4 | **Waypoints** | `... waypoint_navigator --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml` | each corner within ~0.3 m of its tape mark, back to takeoff, lands |
+| 4 | **Waypoints** (1.0 m high since 12-09) | `... waypoint_navigator --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml` | each corner within ~0.3 m of its tape mark, back to takeoff, lands |
 | 5 | **Full mission** | marker back at 3.5 m. `docker compose run --rm mission` | square, then marker hold 1 m for 5 s, lands. Then repeat for the experiment runs as batteries allow |
 
 Rough timing: setup ~1 h; each stage ~15-30 min including battery swaps and log checks; ~4-6 h in all.

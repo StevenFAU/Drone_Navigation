@@ -17,12 +17,15 @@
   ros__parameters:
     heading_frame: true      # waypoints relative to the drone's heading at arming
     ekf_source_set: 2        # T27 source set 2 = optical flow + rangefinder
-    takeoff_altitude: 1.2    # m; the rangefinder (height source) reads up to 2.0 m
+    # m; the rangefinder (height source) reads up to 2.0 m. Was 1.2 (waypoint 2 at 1.4): on
+    # 2026-12-09 stage 4 the rangefinder read 2.0-2.3 m on the first leg while the EKF said ~1.6 m,
+    # went out of range, and the EKF failsafe switched to ALT_HOLD. 1.0 m leaves more margin.
+    takeoff_altitude: 1.0
     waypoints: [
-      1.5, 0.0, 1.2,
-      1.5, 1.5, 1.4,
-      0.0, 1.5, 1.2,
-      0.0, 0.0, 1.2,
+      1.5, 0.0, 1.0,
+      1.5, 1.5, 1.0,
+      0.0, 1.5, 1.0,
+      0.0, 0.0, 1.0,
     ]
     tolerance: 0.3           # m
     waypoint_hold: 2.0       # s
