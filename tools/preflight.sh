@@ -43,7 +43,15 @@ if ! timeout 8 ros2 topic echo --once /mavros/global_position/global 2>/dev/null
 fi
 ros2 service call /mavros/cmd/command mavros_msgs/srv/CommandLong "{command: 179, param1: 1.0}" 2>/dev/null \
   | grep -q "success=True" && echo "home set" || echo "!! home NOT set: wait 10 s and run again"
+# Telemetry rates on the Pi link (QGroundControl defaults had replaced them on 12-09: position
+# at 3 Hz). Same rates as FlightNode.STREAM_RATES. Then count position messages for ~4 s.
+for sr in 6:20 10:20 1:10 11:10 12:5 3:5 2:2; do
+  ros2 service call /mavros/set_stream_rate mavros_msgs/srv/StreamRate \
+    "{stream_id: ${sr%%:*}, message_rate: ${sr##*:}, on_off: true}" >/dev/null 2>&1
+done
 sleep 2
+n=$(timeout 6 ros2 topic echo --qos-reliability best_effort /mavros/global_position/global --field header.stamp.sec 2>/dev/null | grep -c "^[0-9]")
+echo "position messages in ~4 s (want 60+; under 30 = rates too low, see flight_day.md): $n"
 printf "fence height (want ~0):  "; timeout 6 ros2 topic echo --once /mavros/global_position/rel_alt | grep -o "data: .*" | cut -c7-12
 printf "EKF height   (want ~0):  "; timeout 6 ros2 topic echo --once /mavros/local_position/pose | grep -A3 "position:" | grep -o "z: .*" | cut -c4-9
 printf "battery (want >15.5 V):  "; timeout 8 ros2 topic echo --once /mavros/battery | grep -o "^voltage: .*" | cut -c10-14

@@ -100,6 +100,16 @@ class FlightNode(Node):
         self.stream_cli = self.create_client(StreamRate, '/mavros/set_stream_rate')
         self.command_cli = self.create_client(CommandLong, '/mavros/cmd/command')
 
+    # MAV_DATA_STREAM id -> Hz. Position 20 Hz: on 2026-12-09 QGroundControl's defaults (position
+    # 3 Hz) had replaced the Pi link's rates (SR2_*), so the mission saw its position ~3 times a second.
+    STREAM_RATES = {6: 20, 10: 20, 1: 10, 11: 10, 12: 5, 3: 5, 2: 2}   # POSITION, EXTRA1, RAW_SENSORS,
+                                                                       # EXTRA2, EXTRA3, RC, EXT_STATUS
+
+    def request_streams(self):
+        """Ask ArduPilot for the telemetry rates the mission needs on this link."""
+        for stream_id, hz in self.STREAM_RATES.items():
+            self.call(self.stream_cli, StreamRate.Request(stream_id=stream_id, message_rate=hz, on_off=True))
+
     def param(self, name, default):
         """Declare a parameter once (several mission pieces may ask for the same one)."""
         if not self.has_parameter(name):
@@ -271,8 +281,7 @@ class FlightNode(Node):
         Records the arming spot as the mission-frame origin."""
         self.phase = 'arming'
         self.wait_for(lambda: self.state.connected, 60.0, 'MAVROS connection to ArduPilot')
-        # Ask ArduPilot to stream all telemetry at 10 Hz on this link.
-        self.call(self.stream_cli, StreamRate.Request(stream_id=0, message_rate=10, on_off=True))
+        self.request_streams()
         if self.ekf_source_set:
             # MAV_CMD_SET_EKF_SOURCE_SET (42007). Not saved: a reboot or the RC switch changes it.
             res = self.call(self.command_cli, CommandLong.Request(command=42007,

@@ -21,6 +21,7 @@ class HelloFlight(FlightNode):
     def mission(self):
         log = self.get_logger()
         self.connect_and_arm()
+        self.start_recording('hello')
         self.takeoff(self.altitude)
 
         # target_x/target_y from here, in the mission frame (East/North, or forward/left with
@@ -40,7 +41,7 @@ class HelloFlight(FlightNode):
             time.sleep(0.1)
 
         self.land()
-        log.info('sim works end to end')
+        log.info('done')
 
 
 def main():

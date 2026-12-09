@@ -72,7 +72,7 @@ wdtest() {
   cd "$ROBOT"
   before=$(timeout 5 docker logs dn_mavros 2>&1 | grep -c "no Pi heartbeat in GUIDED" || true)
   $RUN --name "$name" mission ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
-    -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=1.0 >/dev/null 2>&1
+    -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=1.0 -p log_dir:=/logs >/dev/null 2>&1
   echo "started $name, waiting for it to arm (props OFF, hand on SA) ..."
   for i in $(seq 1 40); do docker logs "$name" 2>&1 | grep -q "]: armed" && break; sleep 1; done
   docker logs "$name" 2>&1 | grep -q "]: armed" || { echo "it never armed:"; docker logs "$name" 2>&1 | tail -5; exit 1; }
@@ -101,14 +101,14 @@ latest() { docker ps -a --filter ancestor=drone_nav:jazzy --format '{{.Names}}' 
 case "$1" in
   bench) need_ready
          start bench ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
-           -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=0.5 ;;
+           -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=0.5 -p log_dir:=/logs ;;
   2)     need_ready
          start s2 ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
-           -p ekf_source_set:=2 -p heading_frame:=true ;;
+           -p ekf_source_set:=2 -p heading_frame:=true -p log_dir:=/logs ;;
   3)     need_ready; need_camera
-         start s3 ros2 run drone_mission marker_approach --ros-args --params-file $CFG -p target_range:=${2:-1.5} ;;
+         start s3 ros2 run drone_mission marker_approach --ros-args --params-file $CFG -p target_range:=${2:-1.5} -p log_dir:=/logs ;;
   4)     need_ready
-         start s4 ros2 run drone_mission waypoint_navigator --ros-args --params-file $CFG ;;
+         start s4 ros2 run drone_mission waypoint_navigator --ros-args --params-file $CFG -p log_dir:=/logs ;;
   5)     need_ready; need_camera
          start s5 ;;  # the mission container's default command: the full indoor mission
   logs)  n=$(latest); [ -n "$n" ] || { echo "no runs yet"; exit 1; }; echo "== $n"; follow "$n" ;;
