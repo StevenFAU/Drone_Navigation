@@ -14,10 +14,10 @@ date. Flight-controller (FC) log times are seconds since that FC power-up.
 | `../large/` (not in git) | the raw FC log pieces (`fc_log_pieces/*.bin`) and stage 0 calibration / marker photos |
 | `../../../robot/backup/t27_params_2026-12-09.parm` | all 1288 FC parameters as of 2026-12-09 |
 
-The FC logs themselves (`APM/LOGS/*.BIN` on the FC's SD card, 36 files on 12-09) are complete
-only on the card: over the drone link they download at ~10-20 kB/s, so only the pieces below
-were fetched. **Copy the card's `APM/LOGS` folder to `data/real_drone/large/fc_logs/`** to keep
-them all. Which log is which: a new log starts at the first arming after each power-up; the
+Complete FC logs 10, 13, 14, 22, 30 (and 35, 36) are in `data/real_drone/large/fc_logs/` (copied
+2026-12-09 with `tools/fc_get_logs.py`, ~56 kB/s over the Pi's serial line); their full timelines
+are `fc_log_extracts/full_log*.csv`. The other logs are only on the FC's SD card (`APM/LOGS`;
+reading the card directly is the fast way to get them all). Which log is which: a new log starts at the first arming after each power-up; the
 drone was powered off between flights.
 
 | FC log | Flight |
@@ -62,9 +62,14 @@ switch (then SA, ch 5) reading armed. ArduPilot arms on a *change* of the arm sw
 position at the first radio read, so the trigger was most likely the radio link (re)starting.
 Not fully explained; `tools/bench/rc_transitions.py` records switch changes for the next check.
 
-**`MOT_THST_HOVER` (learned hover throttle) is 0.69** (0.24 in the T27 team's setup), although
-the logs show ~0.25 throttle output in hover. Check before the next flight; a prop on the wrong
-motor would also raise it.
+**`MOT_THST_HOVER` (the saved hover-throttle estimate) is 0.688**, but the drone hovers at
+0.23-0.25 throttle (median throttle output above 0.5 m: log 13 0.235, 14 0.245, 22 0.246, 30
+0.230; the T27 team's value was 0.245). It was already 0.688 in every flight log, with
+`MOT_HOVER_LEARN 2` (learn and save). Most likely learned during the props-off bench runs: the
+program commanded takeoff, the motors ran at climb throttle without rising ("Potential Thrust
+Loss"), and the FC took that as its hover throttle. The altitude controller starts from this
+estimate at takeoff and on mode changes, so a 0.69 start can push the drone up; a possible
+contributor to the stage 4 climb past 2 m.
 
 ## Changes made because of these tests
 
