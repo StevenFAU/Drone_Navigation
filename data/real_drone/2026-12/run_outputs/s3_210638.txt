@@ -1,0 +1,38 @@
+# container s3_210638 created 2026-12-08T02:06:38.454558406Z (Pi clock; the Pi has no clock battery)
+[INFO] [1796695602.393289681] [marker_approach]: marker id 0, 0.2 m; target 1.5 m, hold 5.0 s
+[INFO] [1796695602.394038144] [marker_approach]: waiting for MAVROS connection to ArduPilot...
+[INFO] [1796695602.996174699] [marker_approach]: EKF source set 2 selected
+[INFO] [1796695602.996738144] [marker_approach]: waiting for local position...
+[INFO] [1796695603.048669422] [marker_approach]: waiting for mode GUIDED...
+[INFO] [1796695605.100208717] [marker_approach]: armed
+[INFO] [1796695605.161608180] [marker_approach]: waiting for altitude 1.2 m...
+[INFO] [1796695608.169308326] [marker_approach]: marker already in view
+[INFO] [1796695608.173732863] [marker_approach]: approaching: marker 11.73 m out, -0.63 m to the side, +0.09 m height diff, bearing -4 deg
+[INFO] [1796695608.174980419] [marker_approach]:   range 11.73 m  lateral -0.63 m  height +0.09 m  bearing -3.8 deg
+[INFO] [1796695611.211044139] [marker_approach]:   range 10.67 m  lateral -1.84 m  height -0.18 m  bearing -0.2 deg
+[INFO] [1796695614.260192767] [marker_approach]:   range 10.18 m  lateral -0.13 m  height -0.29 m  bearing -0.6 deg
+[INFO] [1796695617.286167228] [marker_approach]:   range 9.33 m  lateral +0.60 m  height -0.31 m  bearing -0.2 deg
+[INFO] [1796695620.319986115] [marker_approach]:   range 8.44 m  lateral +1.26 m  height -0.27 m  bearing -0.1 deg
+[INFO] [1796695623.344422595] [marker_approach]:   range 7.71 m  lateral -0.13 m  height -0.30 m  bearing +2.2 deg
+[INFO] [1796695626.381355593] [marker_approach]:   range 6.89 m  lateral +0.21 m  height -0.31 m  bearing +1.1 deg
+[INFO] [1796695629.412785258] [marker_approach]:   range 6.00 m  lateral -0.00 m  height -0.33 m  bearing -0.5 deg
+[INFO] [1796695632.444561349] [marker_approach]:   range 5.26 m  lateral +0.48 m  height -0.33 m  bearing -1.3 deg
+[INFO] [1796695635.470029884] [marker_approach]:   range 4.45 m  lateral +0.39 m  height -0.35 m  bearing +0.3 deg
+[INFO] [1796695638.501598512] [marker_approach]:   range 3.74 m  lateral +0.27 m  height -0.35 m  bearing -3.2 deg
+[INFO] [1796695641.528775084] [marker_approach]:   range 2.98 m  lateral +0.18 m  height -0.34 m  bearing +0.5 deg
+[INFO] [1796695644.560037841] [marker_approach]:   range 2.19 m  lateral +0.17 m  height -0.32 m  bearing +1.0 deg
+[INFO] [1796695646.384535433] [marker_approach]: within 0.3 m: holding with position targets
+[INFO] [1796695647.600932006] [marker_approach]:   range 1.56 m  lateral -0.05 m  height -0.03 m  bearing -0.8 deg
+[INFO] [1796695647.803325895] [marker_approach]: settled after 39.6 s; holding 5 s
+[INFO] [1796695650.530016912] [marker_approach]: left tolerance after 2.7 s; restarting hold (range 1.48 m, lateral +0.17 m, height +0.00 m, bearing -2.2 deg)
+[INFO] [1796695650.631937041] [marker_approach]:   range 1.48 m  lateral +0.18 m  height +0.00 m  bearing -1.9 deg
+[INFO] [1796695650.935299708] [marker_approach]: settled after 42.8 s; holding 5 s
+[INFO] [1796695655.988909816] [marker_approach]: held 5 s at 1.50 m (settled after 42.8 s):
+[INFO] [1796695655.989779168] [marker_approach]:   range   mean 1.520 m   worst 1.541 m
+[INFO] [1796695655.990679038] [marker_approach]:   lateral mean -0.002 m   worst +0.122 m
+[INFO] [1796695655.991458186] [marker_approach]:   height  mean -0.002 m   worst -0.013 m
+[INFO] [1796695655.992163649] [marker_approach]:   bearing mean +0.20 deg worst -3.12 deg
+[INFO] [1796695656.043102297] [marker_approach]: waiting for mode LAND...
+[INFO] [1796695656.043552186] [marker_approach]: waiting for landing and disarm...
+[INFO] [1796695665.869558421] [marker_approach]: landed and disarmed
+[INFO] [1796695665.906917458] [marker_approach]: run log: ./logs/marker_20261208_020645.csv / .json

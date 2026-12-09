@@ -1,0 +1,9 @@
+{
+  "node": "waypoint_navigator",
+  "success": false,
+  "log_csv": "./logs/waypoints_20261208_021811.csv",
+  "started": "20261208_021811",
+  "waypoints": [],
+  "error": "mode changed to ALT_HOLD: pilot has control, mission stopped",
+  "failed_in": "waypoints"
+}

@@ -4,3 +4,5 @@ ros2_ws/log/
 __pycache__/
 *.bag
 logs/
+# Big files (photos, full flight-controller .bin logs): kept on this laptop, not in git
+data/real_drone/large/

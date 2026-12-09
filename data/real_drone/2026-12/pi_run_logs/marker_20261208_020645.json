@@ -1,0 +1,26 @@
+{
+  "node": "marker_approach",
+  "success": true,
+  "log_csv": "./logs/marker_20261208_020645.csv",
+  "started": "20261208_020645",
+  "search": {
+    "turned_deg": 0.0,
+    "time_s": 0.0
+  },
+  "hold": {
+    "target_range": 1.5,
+    "hold_time": 5.0,
+    "fine_radius": 0.3,
+    "approach_s": 42.8,
+    "restarts": 1,
+    "range_mean": 1.5203,
+    "range_worst": 1.5413,
+    "lateral_mean": -0.0019,
+    "lateral_worst": 0.1218,
+    "height_mean": -0.0017,
+    "height_worst": -0.013,
+    "bearing_mean_deg": 0.199,
+    "bearing_worst_deg": -3.118
+  },
+  "duration_s": 63.5
+}

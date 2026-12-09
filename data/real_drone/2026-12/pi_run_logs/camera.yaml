@@ -1,0 +1,20 @@
+image_width: 1280
+image_height: 720
+camera_name: pi_camera_3_wide
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [823.060692, 0.000000, 643.196819, 0.000000, 817.663213, 372.268358, 0.000000, 0.000000, 1.000000]
+distortion_model: rational_polynomial
+distortion_coefficients:
+  rows: 1
+  cols: 8
+  data: [8.90517892, 14.08189831, 0.00519015, 0.00035590, 35.89844889, 8.98022347, 14.18574276, 36.14774959]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [823.060692, 0.000000, 643.196819, 0.000000, 0.000000, 817.663213, 372.268358, 0.000000, 0.000000, 0.000000, 1.000000, 0.000000]

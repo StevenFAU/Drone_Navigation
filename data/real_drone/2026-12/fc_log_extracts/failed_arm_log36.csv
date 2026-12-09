@@ -1,0 +1,16 @@
+t_s,event,rangefinder_m,ekf_alt_m,target_alt_m,throttle_out,flow_qual,ekf_vel_var,ekf_pos_var,ekf_hgt_var,thr_in,ch5,ch6,ch7,ch8
+173.000,,0.04,-0.26,-0.26,0.0,95,0.0,0.0,0.04,,,,,
+173.215,FC: ArduCopter V4.6.3 (92b0cd78),,,,,,,,,,,,,
+173.215,FC: ChibiOS: 88b84600,,,,,,,,,,,,,
+173.215,FC: MicoAir743 0040002A 32335104 34373435,,,,,,,,,,,,,
+173.215,FC: Param space used: 1791/5376,,,,,,,,,,,,,
+173.215,FC: RC Protocol: None,,,,,,,,,,,,,
+173.215,FC: RCOut: DS300:1-4 PWM:5-10,,,,,,,,,,,,,
+173.216,FC: New mission,,,,,,,,,,,,,
+173.216,FC: New rally,,,,,,,,,,,,,
+173.216,FC: New fence,,,,,,,,,,,,,
+173.216,FC: Frame: QUAD/X,,,,,,,,,,,,,
+173.216,MODE ALT_HOLD (EKF failsafe),,,,,,,,,,,,,
+173.216,FC: GPS 1: probing for u-blox at 230400 baud,,,,,,,,,,,,,
+173.250,,0.04,-0.28,-0.28,0.0,95,0.0,0.0,0.04,989,2000,1500,1500,1000
+173.500,,0.04,-0.34,-0.34,0.0,95,0.0,0.0,0.07,989,2000,1500,1500,1000
