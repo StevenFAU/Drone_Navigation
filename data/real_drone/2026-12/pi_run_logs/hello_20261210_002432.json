@@ -1,0 +1,7 @@
+{
+  "node": "hello_flight",
+  "success": true,
+  "log_csv": "/logs/hello_20261210_002432.csv",
+  "started": "20261210_002432",
+  "duration_s": 59.1
+}

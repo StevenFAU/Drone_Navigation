@@ -40,6 +40,7 @@ drone was powered off between flights.
 | 12-07 | QGC over cable and over the drone Wi-Fi; SSH + runs over Wi-Fi | **pass** | |
 | 12-0x | Stage 2: take off to 1 m, 1 m forward, land | flew and landed; the drone's estimate said it reached the 1 m point (0.16 m off), observers saw **less than 1 m**: open, needs a taped run | `run_outputs/s2_205712.txt` (stage 2 had no run log then; it has one now) |
 | 12-0x | Stage 3, hold 1.5 m from the marker, twice | **pass both**: mean range 1.461 m and 1.520 m, worst 1.53 / 1.54 m, lateral worst 0.13 m, 5 s hold | `run_outputs/s3_*.txt`, `pi_run_logs/marker_*.csv/json`, `fc_log_extracts/stage3*` |
+| 12-09 | Stage 2 twice (1 m forward at 1 m), after the parameter fixes | flew and landed both times; drone's estimate: 1.04 / 1.05 m forward, landed 1.14 / 1.17 m forward with 0.23 / 0.77 m sideways drift while landing; observers: landed well past the 1 m mark (measurement pending) | `run_outputs/s2_1923*.txt`, `run_outputs/s2_1926*.txt`, `pi_run_logs/hello_20261210_*.csv` |
 | 12-0x | Stage 4, 1.5 m square at 1.2 m (corner 2 at 1.4 m) | **stopped on the first leg** by the FC's EKF failsafe (see below), hard landing | `run_outputs/s4_211801.txt`, `pi_run_logs/waypoints_*`, `fc_log_extracts/stage4_log30.csv` |
 
 ## Findings

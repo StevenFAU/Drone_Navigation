@@ -91,7 +91,8 @@ class FlightNode(Node):
         # The flight controller's text messages (failsafes, pre-arm complaints), into the run output
         # and the run log: ArduPilot says e.g. "EKF Failsafe: changed to LAND Mode".
         self.fc_msgs = []         # (time.time(), text)
-        self.create_subscription(StatusText, '/mavros/statustext/recv', self._on_fc_text, 10)
+        self.create_subscription(StatusText, '/mavros/statustext/recv', self._on_fc_text,
+                                 qos_profile_sensor_data)   # MAVROS publishes it best-effort
         self.create_subscription(PoseStamped, '/mavros/local_position/pose', self._on_pose,
                                  qos_profile_sensor_data)
         # Ground truth from the sim (nothing publishes these on the real drone).
