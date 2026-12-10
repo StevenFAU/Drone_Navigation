@@ -82,3 +82,5 @@ contributor to the stage 4 climb past 2 m.
 | Telemetry rates requested per stream (position 20 Hz) by the programs and `preflight`; QGC's "Request start of MAVLink telemetry streams" off | position at ~3 Hz |
 | `fly` runs log to `~/Drone_Navigation/logs`; stage 2 records a run log | stage 3/4 logs were left inside their containers |
 | `RC5_OPTION` 154 -> 31 (kill switch on SA), `RC8_OPTION` 0 -> 153 (arm on SD) | the team's switch choice, 12-09 |
+| `MOT_THST_HOVER` 0.688 -> **0.24**, `MOT_HOVER_LEARN` 2 -> **1** (learn, don't save) | the saved hover throttle was ~3x the measured one; props-off bench runs can no longer change it |
+| `tools/fc_param_check.py`: 37 flight-critical parameters, all as expected on 12-09 | one command to confirm the settings before a flight day |

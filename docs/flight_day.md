@@ -93,6 +93,9 @@ the drone 0.5 m further forward).
 ## B. Every flight
 
 - Battery in, drone on the takeoff spot, nose pointing forward (toward the marker). Keep it still ~30 s.
+- **Settings check (laptop, once per flight day or after any parameter change):**
+  `~/venv-ardupilot/bin/python3 tools/fc_param_check.py` must end "37 of 37 as expected"
+  (failsafes all LAND, kill on SA, arm on SD, hover throttle 0.24, ...).
 - **On the Pi: `~/Drone_Navigation/tools/preflight.sh`** (every flight, disarmed). Sets home so the 2.5 m
   height fence uses the rangefinder, not the drifting barometer; wants fence and EKF height ~0, battery
   over 15.5 V, no pre-arm complaints. If it says `dn_mavros` is not running (it didn't come back after a
