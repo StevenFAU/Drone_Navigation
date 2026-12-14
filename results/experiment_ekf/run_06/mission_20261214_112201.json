@@ -1,0 +1,89 @@
+{
+  "node": "mission",
+  "success": true,
+  "preflight_height": 0.124,
+  "true_origin": {
+    "x": -1.579979386196182e-08,
+    "y": 2.1385759829684048e-10,
+    "z": 0.19499944501431213,
+    "yaw": 1.5707963269545036
+  },
+  "log_csv": "results/experiment_ekf/run_06/mission_20261214_112201.csv",
+  "started": "20261214_112201",
+  "waypoints": [
+    {
+      "waypoint": 1,
+      "x": 0.0,
+      "y": -3.0,
+      "z": 2.0,
+      "leg_time_s": 2.93,
+      "arrival_error_m": 0.263,
+      "settle_time_s": 5.74,
+      "hold_error_m": 0.118,
+      "hold_s": 2.0,
+      "t_end": 19.5
+    },
+    {
+      "waypoint": 2,
+      "x": -3.0,
+      "y": -3.0,
+      "z": 2.5,
+      "leg_time_s": 2.92,
+      "arrival_error_m": 0.292,
+      "settle_time_s": 5.34,
+      "hold_error_m": 0.124,
+      "hold_s": 2.0,
+      "t_end": 31.5
+    },
+    {
+      "waypoint": 3,
+      "x": -3.0,
+      "y": 0.0,
+      "z": 2.0,
+      "leg_time_s": 2.93,
+      "arrival_error_m": 0.285,
+      "settle_time_s": 6.36,
+      "hold_error_m": 0.07,
+      "hold_s": 2.0,
+      "t_end": 44.53
+    },
+    {
+      "waypoint": 4,
+      "x": 1.0,
+      "y": 0.0,
+      "z": 1.5,
+      "leg_time_s": 3.13,
+      "arrival_error_m": 0.278,
+      "settle_time_s": 8.08,
+      "hold_error_m": 0.087,
+      "hold_s": 2.0,
+      "t_end": 59.57
+    }
+  ],
+  "search": {
+    "turned_deg": 52.5,
+    "time_s": 2.9
+  },
+  "hold": {
+    "target_range": 1.0,
+    "hold_time": 5.0,
+    "fine_radius": 0.3,
+    "approach_s": 20.3,
+    "restarts": 1,
+    "range_mean": 1.0494,
+    "range_worst": 1.0946,
+    "lateral_mean": 0.0245,
+    "lateral_worst": 0.0888,
+    "height_mean": -0.0107,
+    "height_worst": -0.0189,
+    "bearing_mean_deg": -0.003,
+    "bearing_worst_deg": -0.563
+  },
+  "duration_s": 105.8,
+  "true_marker": {
+    "x": 0.0,
+    "y": 6.0,
+    "z": 0.0,
+    "yaw": -1.5707963267948963
+  }
+}

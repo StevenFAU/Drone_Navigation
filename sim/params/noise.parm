@@ -1,7 +1,9 @@
 # Sensor noise for experiments (start_sim.sh --noise). SITL adds these to the sensors it
 # simulates itself (GPS, barometer); Gazebo supplies the IMU. Wind is separate (Gazebo).
+# SIM_GPS_NOISE is only a slow sine on the GPS *altitude* (SITL/SIM_GPS.cpp): horizontally the
+# simulated GPS stays within ~3 cm of the truth, far better than a real receiver.
 SIM_GPS_NOISE 0.3
 SIM_BARO_RND 0.2
-# Fly on the EKF, so the noise matters. SITL's default with Gazebo is 10 = the simulator's true
-# position, which ignored the noise above (found 2026-12-14; the November experiments flew that way).
+# Fly on the EKF. SITL's default with Gazebo is 10 = the simulator's true position, which ignored
+# the GPS and the noise above (found 2026-12-14; the November experiments flew that way).
 AHRS_EKF_TYPE 3

@@ -1,0 +1,53 @@
+[INFO] [1797265627.106665932] [mission]: mission: 4 waypoints, then marker 0 at 1.0 m for 5.0 s
+[INFO] [1797265627.110065928] [mission]: waiting for MAVROS connection to ArduPilot...
+[INFO] [1797265628.881307545] [mission]: waiting for local position...
+[INFO] [1797265632.768142946] [mission]: FC: EKF3 IMU0 is using GPS
+[INFO] [1797265632.896208363] [mission]: waiting for a settled position and height estimate...
+[INFO] [1797265633.062504977] [mission]: FC: EKF3 IMU1 is using GPS
+[INFO] [1797265635.606211812] [mission]: estimate settled: height -0.16 m, rangefinder 0.00 m
+[INFO] [1797265635.612892842] [mission]: flight mode STABILIZE -> GUIDED
+[INFO] [1797265635.657198695] [mission]: waiting for mode GUIDED...
+[INFO] [1797265635.677954316] [mission]: FC: Arming motors
+[INFO] [1797265637.708654504] [mission]: armed
+[INFO] [1797265637.765843917] [mission]: waiting for altitude 2.0 m...
+[INFO] [1797265646.418879899] [mission]: waypoint 1/4: flying to (0.0, -3.0, 2.0), 3.2 m away
+[INFO] [1797265655.601367644] [mission]: waypoint 1 reached in 3.0 s, error 0.24 m; settled in 4.1 s; after 2 s hold: 0.11 m
+[INFO] [1797265657.516631808] [mission]: waypoint 2/4: flying to (-3.0, -3.0, 2.5), 3.0 m away
+[INFO] [1797265659.377834182] [mission]: FC: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[INFO] [1797265665.025668257] [mission]: FC: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+[INFO] [1797265667.704908530] [mission]: waypoint 2 reached in 2.9 s, error 0.24 m; settled in 5.2 s; after 2 s hold: 0.05 m
+[INFO] [1797265669.429069917] [mission]: waypoint 3/4: flying to (-3.0, 0.0, 2.0), 3.1 m away
+[INFO] [1797265683.554094568] [mission]: waypoint 3 reached in 3.1 s, error 0.29 m; settled in 9.0 s; after 2 s hold: 0.09 m
+[INFO] [1797265685.368384837] [mission]: waypoint 4/4: flying to (1.0, 0.0, 1.5), 4.0 m away
+[INFO] [1797265697.463726889] [mission]: waypoint 4 reached in 3.3 s, error 0.29 m; settled in 6.8 s; after 2 s hold: 0.09 m
+[INFO] [1797265697.464171740] [mission]: waypoints done:
+[INFO] [1797265697.464676380] [mission]:   wp 1: (0.0, -3.0, 2.0)    3.0 s  arrival 0.24 m  hold 0.11 m
+[INFO] [1797265697.465085397] [mission]:   wp 2: (-3.0, -3.0, 2.5)    2.9 s  arrival 0.24 m  hold 0.05 m
+[INFO] [1797265697.465487334] [mission]:   wp 3: (-3.0, 0.0, 2.0)    3.1 s  arrival 0.28 m  hold 0.09 m
+[INFO] [1797265697.465978090] [mission]:   wp 4: (1.0, 0.0, 1.5)    3.3 s  arrival 0.29 m  hold 0.09 m
+[INFO] [1797265697.466610390] [mission]: searching: yawing at 20 deg/s
+[INFO] [1797265700.289771308] [mission]: marker found after turning 50 deg
+[INFO] [1797265700.290563248] [mission]: approaching: marker 5.75 m out, +2.42 m to the side, +0.16 m height diff, bearing +47 deg
+[INFO] [1797265700.301038063] [mission]:   range 5.75 m  lateral +2.42 m  height +0.16 m  bearing +46.6 deg
+[INFO] [1797265703.335222046] [mission]:   range 5.51 m  lateral +0.10 m  height +0.02 m  bearing +2.9 deg
+[INFO] [1797265706.375400381] [mission]:   range 4.14 m  lateral +0.19 m  height +0.00 m  bearing +0.1 deg
+[INFO] [1797265709.419635404] [mission]:   range 2.69 m  lateral +0.42 m  height -0.02 m  bearing +0.8 deg
+[INFO] [1797265712.460180710] [mission]:   range 1.37 m  lateral +0.13 m  height +0.00 m  bearing -3.4 deg
+[INFO] [1797265712.764691633] [mission]: within 0.3 m: holding with position targets
+[INFO] [1797265713.873677411] [mission]: settled after 13.6 s; holding 5 s
+[INFO] [1797265715.999169168] [mission]: left tolerance after 2.1 s; restarting hold (range 0.90 m, lateral -0.06 m, height +0.01 m, bearing +0.2 deg)
+[INFO] [1797265716.000440199] [mission]:   range 0.90 m  lateral -0.06 m  height +0.01 m  bearing +0.2 deg
+[INFO] [1797265719.041822547] [mission]:   range 0.93 m  lateral +0.08 m  height +0.00 m  bearing +0.2 deg
+[INFO] [1797265719.550902441] [mission]: settled after 19.3 s; holding 5 s
+[INFO] [1797265724.608522963] [mission]: held 5 s at 1.00 m (settled after 19.3 s):
+[INFO] [1797265724.611392194] [mission]:   range   mean 1.029 m   worst 1.086 m
+[INFO] [1797265724.612814153] [mission]:   lateral mean -0.035 m   worst -0.132 m
+[INFO] [1797265724.615693324] [mission]:   height  mean -0.004 m   worst -0.010 m
+[INFO] [1797265724.622063529] [mission]:   bearing mean -0.53 deg worst -1.21 deg
+[INFO] [1797265724.628039603] [mission]: flight mode GUIDED -> LAND
+[INFO] [1797265724.673515835] [mission]: waiting for mode LAND...
+[INFO] [1797265724.683078404] [mission]: waiting for landing and disarm...
+[INFO] [1797265730.741301985] [mission]: FC: Disarming motors
+[INFO] [1797265731.711121977] [mission]: landed and disarmed
+[INFO] [1797265731.711584345] [mission]: mission complete
+[INFO] [1797265731.786223255] [mission]: run log: results/experiment_ekf/run_08/mission_20261214_112717.csv / .json

@@ -189,23 +189,26 @@ direction, plus gusts), flies `mission`, and stops the sim. The analysis scores 
 Gazebo's ground truth and writes `summary.md`, `paths.png`, `hold.png`, `waypoint_errors.png` and
 CSV tables.
 
-### Results (2026-11-12)
+### Results (2026-11-12, main experiment repeated on the EKF 2026-12-14)
 
 All errors against Gazebo ground truth. Full tables and plots: `results/<name>/summary.md`.
 
-**Read these as results with perfect position feedback.** All three experiments flew on the
-simulator's true position (`AHRS_EKF_TYPE 10`, SITL's default with Gazebo), so the GPS noise and the
-optical flow had no effect on navigation. They do test the mission logic, the marker vision, the
+**`experiment_ekf` is the one to quote.** The three November experiments flew on the simulator's true
+position (`AHRS_EKF_TYPE 10`, SITL's default with Gazebo), so GPS, noise and optical flow had no
+effect on navigation: read them as results with perfect position feedback. They do test the mission logic, the marker vision, the
 controller and the wind. Fixed in `gps_denied.parm` (2026-12-13) and `noise.parm` (2026-12-14); for
-flights on the EKF with the T27's settings, see `tools/sim_test_suite.py`.
+flights on the EKF with the T27's settings, see `tools/sim_test_suite.py`. `experiment_ekf` repeats
+`experiment_main` (same ten winds) on the EKF; its simulated GPS is within ~3 cm horizontally, so it
+says nothing about accuracy with a real receiver.
 
 | Experiment | Conditions | Success | Waypoint error, end of hold | Hold range (target 1.00 m) | Hold lateral | Hold bearing |
 | --- | --- | --- | --- | --- | --- | --- |
-| [`experiment_main`](results/experiment_main/summary.md) | GPS + noise, wind 0.5-2.5 m/s + gusts | **9/10** | 0.07-0.09 m mean (max 0.13) | 0.986 ± 0.040 m (all samples 0.90-1.08) | ±0.11 m max | ±1.7° max |
-| [`experiment_gps_denied`](results/experiment_gps_denied/summary.md) | optical flow + rangefinder, no GPS, no wind | **5/5** | 0.01 m (max 0.02) | 0.989 ± 0.002 m | ±0.03 m max | ±1.3° max |
+| [`experiment_ekf`](results/experiment_ekf/summary.md) | EKF with simulated GPS, wind 0.5-2.5 m/s + gusts | **9/10** | 0.07-0.11 m mean (max 0.18) | 0.981 ± 0.034 m (all samples 0.90-1.09) | ±0.12 m max | ±1.9° max |
+| [`experiment_main`](results/experiment_main/summary.md) | true position, wind 0.5-2.5 m/s + gusts | **9/10** | 0.07-0.09 m mean (max 0.13) | 0.986 ± 0.040 m (all samples 0.90-1.08) | ±0.11 m max | ±1.7° max |
+| [`experiment_gps_denied`](results/experiment_gps_denied/summary.md) | true position (flow had no effect), no wind | 5/5 | 0.01 m (max 0.02) | 0.989 ± 0.002 m | ±0.03 m max | ±1.3° max |
 | [`experiment_p_only`](results/experiment_p_only/summary.md) | first controller (P velocity only), wind 1-4 m/s | 3/10 | (old hold timing) | 1.000 ± 0.023 m (3 successes) | | |
 
-![paths](results/experiment_main/paths.png)
+![paths](results/experiment_ekf/paths.png)
 
 What the experiments showed (and what changed because of them):
 

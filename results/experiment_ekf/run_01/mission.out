@@ -1,0 +1,85 @@
+[INFO] [1797264491.137993912] [mission]: mission: 4 waypoints, then marker 0 at 1.0 m for 5.0 s
+[INFO] [1797264491.138778992] [mission]: waiting for MAVROS connection to ArduPilot...
+[INFO] [1797264491.795455122] [mission]: waiting for local position...
+[INFO] [1797264496.357970992] [mission]: FC: EKF3 IMU0 is using GPS
+[INFO] [1797264496.370599528] [mission]: FC: EKF3 IMU1 is using GPS
+[INFO] [1797264496.416295409] [mission]: waiting for a settled position and height estimate...
+[INFO] [1797264499.123701651] [mission]: estimate settled: height -0.17 m, rangefinder 0.00 m
+[INFO] [1797264499.130435573] [mission]: flight mode STABILIZE -> GUIDED
+[INFO] [1797264499.174862617] [mission]: waiting for mode GUIDED...
+[INFO] [1797264499.195262671] [mission]: FC: Arming motors
+[INFO] [1797264501.226620516] [mission]: armed
+[INFO] [1797264501.279240152] [mission]: waiting for altitude 2.0 m...
+[INFO] [1797264509.738110091] [mission]: waypoint 1/4: flying to (0.0, -3.0, 2.0), 3.3 m away
+[INFO] [1797264518.518687568] [mission]: waypoint 1 reached in 3.0 s, error 0.26 m; settled in 3.7 s; after 2 s hold: 0.08 m
+[INFO] [1797264520.336501045] [mission]: waypoint 2/4: flying to (-3.0, -3.0, 2.5), 3.0 m away
+[INFO] [1797264522.014964056] [mission]: FC: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+[INFO] [1797264529.611128453] [mission]: FC: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+[INFO] [1797264530.641378999] [mission]: waypoint 2 reached in 2.9 s, error 0.25 m; settled in 5.4 s; after 2 s hold: 0.09 m
+[INFO] [1797264532.358825129] [mission]: waypoint 3/4: flying to (-3.0, 0.0, 2.0), 3.1 m away
+[INFO] [1797264547.377100919] [mission]: waypoint 3 reached in 3.2 s, error 0.27 m; settled in 9.8 s; after 2 s hold: 0.13 m
+[INFO] [1797264549.090203013] [mission]: waypoint 4/4: flying to (1.0, 0.0, 1.5), 4.0 m away
+[INFO] [1797264560.993207413] [mission]: waypoint 4 reached in 3.4 s, error 0.25 m; settled in 6.5 s; after 2 s hold: 0.12 m
+[INFO] [1797264560.994023106] [mission]: waypoints done:
+[INFO] [1797264560.994711628] [mission]:   wp 1: (0.0, -3.0, 2.0)    3.0 s  arrival 0.26 m  hold 0.08 m
+[INFO] [1797264560.995144894] [mission]:   wp 2: (-3.0, -3.0, 2.5)    2.9 s  arrival 0.25 m  hold 0.09 m
+[INFO] [1797264560.995575185] [mission]:   wp 3: (-3.0, 0.0, 2.0)    3.2 s  arrival 0.27 m  hold 0.13 m
+[INFO] [1797264560.996078581] [mission]:   wp 4: (1.0, 0.0, 1.5)    3.4 s  arrival 0.25 m  hold 0.12 m
+[INFO] [1797264560.998340735] [mission]: searching: yawing at 20 deg/s
+[INFO] [1797264563.825634511] [mission]: marker found after turning 50 deg
+[INFO] [1797264563.826332977] [mission]: approaching: marker 5.91 m out, +2.08 m to the side, +0.16 m height diff, bearing +46 deg
+[INFO] [1797264563.827344134] [mission]:   range 5.91 m  lateral +2.08 m  height +0.16 m  bearing +46.0 deg
+[INFO] [1797264566.860550364] [mission]:   range 5.46 m  lateral +0.50 m  height +0.02 m  bearing +2.7 deg
+[INFO] [1797264569.898554468] [mission]:   range 3.92 m  lateral +0.27 m  height +0.01 m  bearing -0.1 deg
+[INFO] [1797264572.943373294] [mission]:   range 2.73 m  lateral +0.26 m  height -0.00 m  bearing +0.7 deg
+[INFO] [1797264575.978804189] [mission]:   range 1.37 m  lateral +0.09 m  height +0.01 m  bearing -3.3 deg
+[INFO] [1797264576.284280968] [mission]: within 0.3 m: holding with position targets
+[INFO] [1797264577.297920497] [mission]: settled after 13.5 s; holding 5 s
+[INFO] [1797264579.017059473] [mission]: left tolerance after 1.7 s; restarting hold (range 0.90 m, lateral -0.05 m, height +0.01 m, bearing -0.1 deg)
+[INFO] [1797264579.018079817] [mission]:   range 0.90 m  lateral -0.05 m  height +0.01 m  bearing -0.1 deg
+[INFO] [1797264582.050243920] [mission]:   range 0.93 m  lateral +0.12 m  height +0.02 m  bearing +0.7 deg
+[INFO] [1797264584.067902777] [mission]: settled after 20.2 s; holding 5 s
+[INFO] [1797264586.902364069] [mission]: left tolerance after 2.8 s; restarting hold (range 1.06 m, lateral -0.15 m, height -0.01 m, bearing -0.7 deg)
+[INFO] [1797264586.903299202] [mission]:   range 1.06 m  lateral -0.15 m  height -0.01 m  bearing -0.7 deg
+[INFO] [1797264589.730244536] [mission]: settled after 25.9 s; holding 5 s
+[INFO] [1797264593.277150569] [mission]: left tolerance after 3.5 s; restarting hold (range 0.90 m, lateral +0.10 m, height +0.01 m, bearing -0.4 deg)
+[INFO] [1797264593.279968259] [mission]:   range 0.90 m  lateral +0.10 m  height +0.01 m  bearing -0.4 deg
+[INFO] [1797264596.316871231] [mission]:   range 0.88 m  lateral -0.07 m  height +0.01 m  bearing +0.0 deg
+[INFO] [1797264597.434367477] [mission]: settled after 33.6 s; holding 5 s
+[INFO] [1797264599.456181307] [mission]: left tolerance after 2.0 s; restarting hold (range 1.10 m, lateral +0.04 m, height +0.00 m, bearing +0.6 deg)
+[INFO] [1797264599.457863450] [mission]:   range 1.10 m  lateral +0.04 m  height +0.00 m  bearing +0.6 deg
+[INFO] [1797264602.505370743] [mission]:   range 1.06 m  lateral -0.06 m  height -0.01 m  bearing -1.1 deg
+[INFO] [1797264602.819430570] [mission]: settled after 39.0 s; holding 5 s
+[INFO] [1797264605.250369466] [mission]: left tolerance after 2.4 s; restarting hold (range 0.89 m, lateral -0.11 m, height +0.01 m, bearing +0.3 deg)
+[INFO] [1797264605.556545907] [mission]:   range 0.88 m  lateral -0.11 m  height +0.01 m  bearing +0.8 deg
+[INFO] [1797264608.587137967] [mission]:   range 0.95 m  lateral +0.13 m  height +0.02 m  bearing +0.2 deg
+[INFO] [1797264610.506655747] [mission]: settled after 46.7 s; holding 5 s
+[INFO] [1797264612.830322900] [mission]: left tolerance after 2.3 s; restarting hold (range 1.05 m, lateral -0.15 m, height -0.00 m, bearing -1.0 deg)
+[INFO] [1797264612.834730024] [mission]:   range 1.05 m  lateral -0.15 m  height -0.00 m  bearing -1.0 deg
+[INFO] [1797264615.867309112] [mission]: settled after 52.0 s; holding 5 s
+[INFO] [1797264619.513268059] [mission]: left tolerance after 3.6 s; restarting hold (range 0.90 m, lateral +0.07 m, height +0.01 m, bearing -1.2 deg)
+[INFO] [1797264619.514020030] [mission]:   range 0.90 m  lateral +0.07 m  height +0.01 m  bearing -1.2 deg
+[INFO] [1797264622.557247111] [mission]:   range 0.88 m  lateral -0.11 m  height +0.01 m  bearing +0.2 deg
+[INFO] [1797264623.773948751] [mission]: settled after 59.9 s; holding 5 s
+[INFO] [1797264625.598904902] [mission]: left tolerance after 1.8 s; restarting hold (range 1.10 m, lateral -0.02 m, height -0.00 m, bearing +0.9 deg)
+[INFO] [1797264625.599746436] [mission]:   range 1.10 m  lateral -0.02 m  height -0.00 m  bearing +0.9 deg
+[INFO] [1797264628.639017578] [mission]:   range 1.06 m  lateral +0.05 m  height -0.00 m  bearing -1.1 deg
+[INFO] [1797264628.943380981] [mission]: settled after 65.1 s; holding 5 s
+[INFO] [1797264631.379283616] [mission]: left tolerance after 2.4 s; restarting hold (range 0.89 m, lateral -0.12 m, height -0.01 m, bearing +0.4 deg)
+[INFO] [1797264631.683720807] [mission]:   range 0.88 m  lateral -0.10 m  height -0.00 m  bearing +0.7 deg
+[INFO] [1797264634.714300287] [mission]:   range 0.94 m  lateral +0.12 m  height +0.01 m  bearing +0.4 deg
+[INFO] [1797264636.037032990] [mission]: settled after 72.2 s; holding 5 s
+[INFO] [1797264639.980194547] [mission]: left tolerance after 3.9 s; restarting hold (range 1.06 m, lateral -0.15 m, height +0.01 m, bearing +0.1 deg)
+[INFO] [1797264639.981609747] [mission]:   range 1.06 m  lateral -0.15 m  height +0.01 m  bearing +0.1 deg
+[INFO] [1797264642.101901192] [mission]: settled after 78.3 s; holding 5 s
+[INFO] [1797264645.940642432] [mission]: left tolerance after 3.8 s; restarting hold (range 0.90 m, lateral +0.06 m, height +0.01 m, bearing -0.9 deg)
+[INFO] [1797264645.941586689] [mission]:   range 0.90 m  lateral +0.06 m  height +0.01 m  bearing -0.9 deg
+[INFO] [1797264648.969411948] [mission]:   range 0.88 m  lateral -0.08 m  height +0.01 m  bearing +0.2 deg
+[INFO] [1797264649.879558193] [mission]: settled after 86.1 s; holding 5 s
+[INFO] [1797264651.907317543] [mission]: left tolerance after 2.0 s; restarting hold (range 1.10 m, lateral -0.05 m, height -0.00 m, bearing +0.6 deg)
+[INFO] [1797264652.012918926] [mission]:   range 1.10 m  lateral +0.05 m  height -0.00 m  bearing +0.7 deg
+[ERROR] [1797264653.840007849] [mission]: approach timed out
+[WARN] [1797264653.844865311] [mission]: aborting: switching to LAND
+[INFO] [1797264653.851593670] [mission]: flight mode GUIDED -> LAND
+[INFO] [1797264653.919600511] [mission]: run log: results/experiment_ekf/run_01/mission_20261214_110821.csv / .json
+[ros2run]: Process exited with failure 1
