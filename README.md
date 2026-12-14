@@ -53,7 +53,7 @@ With Claude Code on that machine, open this folder and ask it to "set up this pr
 ```bash
 scripts/start_sim.sh                 # Gazebo window + ArduPilot SITL + MAVROS + Gazebo-ROS bridge
 scripts/start_sim.sh --headless      # no window (faster; the camera still renders)
-scripts/start_sim.sh --noise         # GPS + barometer noise (sim/params/noise.parm)
+scripts/start_sim.sh --noise         # GPS + barometer noise; wait ~30 s after READY before flying
 scripts/start_sim.sh --gps-denied    # no GPS: optical flow + rangefinder, like the T27 indoors
 WORLD=iris_runway.sdf scripts/start_sim.sh   # ArduPilot's original world instead
 ```
@@ -193,6 +193,12 @@ CSV tables.
 
 All errors against Gazebo ground truth. Full tables and plots: `results/<name>/summary.md`.
 
+**Read these as results with perfect position feedback.** All three experiments flew on the
+simulator's true position (`AHRS_EKF_TYPE 10`, SITL's default with Gazebo), so the GPS noise and the
+optical flow had no effect on navigation. They do test the mission logic, the marker vision, the
+controller and the wind. Fixed in `gps_denied.parm` (2026-12-13) and `noise.parm` (2026-12-14); for
+flights on the EKF with the T27's settings, see `tools/sim_test_suite.py`.
+
 | Experiment | Conditions | Success | Waypoint error, end of hold | Hold range (target 1.00 m) | Hold lateral | Hold bearing |
 | --- | --- | --- | --- | --- | --- | --- |
 | [`experiment_main`](results/experiment_main/summary.md) | GPS + noise, wind 0.5-2.5 m/s + gusts | **9/10** | 0.07-0.09 m mean (max 0.13) | 0.986 ± 0.040 m (all samples 0.90-1.08) | ±0.11 m max | ±1.7° max |
@@ -215,8 +221,7 @@ What the experiments showed (and what changed because of them):
 - Camera frames over best-effort DDS dropped to ~10 Hz with >1 s gaps; the tracker now uses
   reliable QoS (15 Hz, no gaps). A far, grazing detection could return NaN and freeze the
   approach; such solves are rejected now.
-- GPS-denied (optical flow) navigation in the sim is as good as GPS without noise. The sim's flow
-  sensor is ideal, so real flow drift (texture, light, height) will be worse; see the real-drone plan.
+- `experiment_gps_denied` says nothing about optical-flow navigation (see the note above the table).
 
 ## Real drone
 

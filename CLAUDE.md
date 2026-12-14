@@ -95,7 +95,8 @@ OFFBOARD). The original proposal said PX4; that was changed on purpose.
 
 - **`start_sim.sh --t27` = the real drone's settings + sensor errors; `tools/sim_test_suite.py` flies every stage and
   failsafe on it** and judges by Gazebo truth (~25 min; `WIND=`, `FLOW_ERR=` per mille, `MARKER="x y z"`). Run it after
-  any flight-code or parameter change. Older `--gps-denied` runs used the simulator's truth (`AHRS_EKF_TYPE 10`).
+  any flight-code or parameter change. The November experiments (`--noise` and
+  `--gps-denied`) used the simulator's truth (`AHRS_EKF_TYPE 10`); plain `start_sim.sh` still does.
 - Without an EKF origin ArduCopter's `ekf_check()` returns at once: **no EKF failsafe at all**. `preflight.sh` sets it
   on the drone; the sim suite does the same. Flow lost without it = the drone slides away at growing speed.
 - `FENCE_MARGIN` defaults to 2 m in SITL (0.5 on the drone): velocity-controlled flight was pushed down to

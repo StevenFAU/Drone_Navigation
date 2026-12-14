@@ -109,6 +109,7 @@ def main():
         t0 = time.time()
         proc = start_sim(os.path.join(run_dir, 'sim.out'), not args.no_noise, args.gps_denied)
         try:
+            time.sleep(30)   # the EKF needs ~1 min before it gives a position; the mission only waits 30 s
             sh(f"gz topic -t /world/aruco_world/wind -m gz.msgs.Wind "
                f"-p 'linear_velocity: {{x: {wx:.3f}, y: {wy:.3f}}}, enable_wind: true'", check=True)
             ros_args = f'-p timeout_scale:=1.0 -p log_dir:={run_dir}'
