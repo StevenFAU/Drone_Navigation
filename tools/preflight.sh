@@ -43,6 +43,11 @@ if ! timeout 8 ros2 topic echo --once /mavros/global_position/global 2>/dev/null
 fi
 ros2 service call /mavros/cmd/command mavros_msgs/srv/CommandLong "{command: 179, param1: 1.0}" 2>/dev/null \
   | grep -q "success=True" && echo "home set" || echo "!! home NOT set: wait 10 s and run again"
+# Props-off runs (fly bench, fly wdtest) teach the flight controller a far too high hover throttle
+# (0.24 -> 0.59 on 2026-12-13); it keeps it until the battery is unplugged. Put the flight value back.
+ros2 service call /mavros/param/set mavros_msgs/srv/ParamSetV2 \
+  "{force_set: true, param_id: MOT_THST_HOVER, value: {type: 3, double_value: 0.24}}" 2>/dev/null \
+  | grep -q "success=True" && echo "hover throttle 0.24" || echo "!! hover throttle NOT reset: unplug the battery for 5 s if props-off tests were run"
 # Telemetry rates on the Pi link (QGroundControl defaults had replaced them on 12-09: position
 # at 3 Hz). Same rates as FlightNode.STREAM_RATES. Then count position messages for ~4 s.
 for sr in 6:20 10:20 1:10 11:10 12:5 3:5 2:2; do

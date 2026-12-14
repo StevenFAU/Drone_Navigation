@@ -1,0 +1,52 @@
+# start_sim.sh --t27: the real T27's flight settings plus the sensor errors measured in its logs
+# (2026-12-13). Load on top of gps_denied.parm. Values: robot/backup/t27_params_*.parm.
+# --- same as the drone ---
+EK3_SRC1_POSZ 2
+EK3_SRC2_POSZ 2
+# 600 = the MTF-02P's real range. With 200 (until 2026-12-13) ArduPilot limits velocity control to
+# 1.0 m on optical flow (getHeightControlLimit) and pushes the drone down above it.
+RNGFND1_MAX_CM 600
+RNGFND1_MIN_CM 2
+EK3_RNG_M_NSE 0.2
+EK3_FLOW_DELAY 10
+EK3_FLOW_M_NSE 0.25
+EK3_MAX_FLOW 2.5
+EK3_ALT_M_NSE 2
+WPNAV_SPEED 100
+WPNAV_SPEED_UP 100
+WPNAV_SPEED_DN 75
+WPNAV_ACCEL 250
+WPNAV_ACCEL_Z 100
+LAND_SPEED 50
+PILOT_SPEED_UP 250
+FS_EKF_ACTION 1
+FS_EKF_THRESH 0.8
+FS_THR_ENABLE 3
+FENCE_ENABLE 1
+FENCE_TYPE 1
+FENCE_ALT_MAX 2.5
+# 4.6 brakes at FENCE_ALT_MAX - FENCE_MARGIN; the 2 m default pushed the sim drone down to 0.5 m
+FENCE_MARGIN 0.5
+ANGLE_MAX 4500
+FS_CRASH_CHECK 0
+MOT_HOVER_LEARN 1
+FENCE_ACTION 2
+FLTMODE1 5
+FLTMODE4 2
+FLTMODE6 0
+# --- the drone's measured sensor behaviour ---
+# MTF-02P: 50 Hz, ~40 ms late
+SIM_FLOW_RATE 50
+SIM_FLOW_DELAY 2
+# vertical accelerometer bias, m/s^2
+SIM_ACC1_BIAS_Z 0.10
+SIM_ACC2_BIAS_Z 0.10
+SIM_BARO_RND 0.2
+SIM_SONAR_RND 0.01
+# no precision landing on the drone (SITL default is on)
+PLND_ENABLED 0
+# battery failsafe -> LAND, at the sim battery's 12.6 V scale
+BATT_LOW_VOLT 10.5
+BATT_LOW_TIMER 3
+BATT_FS_LOW_ACT 1
+BATT_FS_CRT_ACT 1

@@ -11,7 +11,7 @@ camera driver and calibration, and safety. This is the bring-up plan, smallest r
 | Flight controller | MicoAir743 (reports itself so; the T27 docs say Aero Selfie H743), ArduCopter 4.6.3 | same version as the sim; to the Pi on `/dev/ttyAMA10` at 921600 |
 | Companion | Raspberry Pi 5 (8 GB), Pi OS (Debian 12) | ran at 77-85 °C and throttled with no fan; a fan was fitted 2026-11-13. Watch `vcgencmd measure_temp` / `get_throttled` |
 | Camera | Pi Camera 3 Wide, forward | the T27 ran it at 640x480 with a placeholder calibration (fx 600, no distortion) |
-| Flow + range | Mico Air MTF-02P (`FLOW_TYPE 5`, `RNGFND1_TYPE 10`) | rangefinder limit `RNGFND1_MAX_CM 200`: **stay under ~1.8 m indoors** |
+| Flow + range | Mico Air MTF-02P (`FLOW_TYPE 5`, `RNGFND1_TYPE 10`) | the sensor reaches 6 m (`RNGFND1_MAX_CM 600` since 2026-12-13; it was 200) |
 | GPS / compass | HGLRC M100 Pro on a mast | 0 satellites indoors |
 | EKF sources | set 1: GPS. Set 2: flow velocity + rangefinder height. Set 3: same as set 2 | chosen by the **RC channel 6 switch** (`RC6_OPTION 90`), or by the mission (`ekf_source_set`) |
 | RC | Radiomaster Pocket (ELRS 3.5.6, Link Mode MAVLink) -> SpeedyBee Nano 2.4 GHz RX (ELRS 3.5.1) on **TELEM1 = SERIAL1**, MAVLink at 460800 | ch 5 = arm, ch 6 = EKF source set (1000 = set 1 GPS, 1500 = set 2, 2000 = set 3), ch 7 = mode (1000 = LOITER, 1500 = ALT_HOLD, 2000 = STABILIZE). See "Radio link" below |
@@ -41,6 +41,13 @@ All 1275 original parameters are in `robot/backup/t27_params_original.parm` (and
 | `MOT_THST_HOVER` / `MOT_HOVER_LEARN` | 0.245 / 2 | 0.24 / 1 | 2026-12-09: the saved hover throttle had become 0.688 (learned on props-off bench runs) while the drone hovers at 0.23-0.25; 1 = learn in flight without saving |
 | `RC5_OPTION` / `RC8_OPTION` | 154 / 0 | 31 / 153 | 2026-12-09, the team's choice: SA = motor kill switch, SD = arm/disarm |
 | `FLOW_FXSCALER` | -150 | -41 | 2026-12-01: sideways walk (nose at the wall, 1.42 m) read 18.7 / 18.6 m for 21.1 m on the flow X axis (same ~11% short); not yet re-walked |
+
+| `RNGFND1_MAX_CM` | 200 | 600 | 2026-12-13: the MTF-02P is rated to 6 m (the T27 team's original file had 600). At 200 ArduPilot also holds velocity-controlled flight at or below 1.0 m, and any flight past 2 m loses its height source (stage 4) |
+| `FLOW_FXSCALER` / `FLOW_FYSCALER` | -41 / 0 | -155 / -115 | 2026-12-13: the flow sensor read 9-15 % too far in flight (flow x height against the camera's marker range, FC logs 14 and 22), so 1 m flights fell short. **The 12-01 walk-test values above were wrong.** Forward (-115) comes from the camera; sideways (-155) only from the walks' ratio between the axes: confirm with a tape |
+| `EK3_RNG_M_NSE` | 0.5 | 0.2 | 2026-12-13: the height estimate follows the rangefinder faster instead of staying ~0.4 m off |
+
+`FS_CRASH_CHECK` is 0 (off), inherited from the T27 team: a drone that tips over keeps its motors armed (in
+the sim: still armed on its side 40 s later). The pilot's SA switch is the only thing that stops them.
 
 ### Radio link (set up 2026-11-20)
 

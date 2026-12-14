@@ -9,6 +9,27 @@ Who does what: **the pilot** flies and holds the radio the whole time; **you** d
 steps and watch the drone; **Claude** (laptop, over the Ethernet cable) runs the software,
 starts the loggers and checks the results between flights.
 
+## Read first: state on 2026-12-13
+
+Everything that can be tested without flying was tested again on 2026-12-13 (details:
+`data/real_drone/2026-12/README.md`). **Left to do by hand, in this order:**
+
+1. **Fan.** The Pi was at 72-85 C and throttling while almost idle (46-48 C under full load on 12-07).
+   Look at the blower: it must spin with the battery in. Do not fly stages 3-5 until it stays under 60 C.
+2. **Compass calibration**, outdoors, 5+ m from cars, fences and rebar, props off (QGroundControl > Vehicle
+   Setup > Sensors > Compass). Then `tools/fc_sensor_check.py`: the two compasses should agree within
+   15 deg (12-13: 22 deg apart, compass 2 reads 546 mG instead of ~430).
+3. **Props-off checks of the changed code**: `fly bench` and flip SC away (LOITER), `fly bench` then `fly stop`,
+   `fly wdtest`. Then **battery out** (step 4 says why), props on, directions checked.
+4. **Battery out and `preflight` after every props-off test.** Spinning without props teaches the flight
+   controller a hover throttle of ~0.59 instead of 0.24 until it is unplugged. `preflight` resets it.
+5. **Marker check**: marker at a tape-measured 1.0 m and 1.5 m in front of the camera.
+6. **Stage 2 with a tape measure, twice, before anything else.** The flow scale was changed (below) and only a
+   taped flight can confirm it. Want 0.9-1.1 m forward. If it is off, tell Claude both tape numbers.
+
+**Between runs, carry the drone back to the takeoff spot, nose to the marker.** After a marker run it
+stands 1 m from the marker; starting the next run there flies it straight into the board.
+
 ## Readiness (2026-12-04)
 
 | Item | Status |
@@ -74,7 +95,7 @@ the drone 0.5 m further forward).
    reboots the FC). Unplug the USB-C cable. Claude checks the Pi's MAVROS log shows
    `PiWD: running` and `PiWD: Pi heartbeat seen`.
 8. **Live params**, read by Claude: `FS_THR_ENABLE 3`, `FENCE_ENABLE 1`, `FENCE_ALT_MAX 2.5`,
-   `FLOW_FXSCALER -41`, `FLOW_FYSCALER 0`, `FLTMODE_CH 7`, `WPNAV_SPEED 100`, `SCR_ENABLE 1`,
+   `FLOW_FXSCALER -155`, `FLOW_FYSCALER -115`, `RNGFND1_MAX_CM 600`, `EK3_RNG_M_NSE 0.2`, `FLTMODE_CH 7`, `WPNAV_SPEED 100`, `SCR_ENABLE 1`,
    `RC_OPTIONS 32` (its "ignore MAVLink overrides" option, value 2, must be off or the radio is
    ignored), `RC_OVERRIDE_TIME 3`.
 9. Switches: **SB middle** (flow, set 2; never away/GPS indoors), **SC away** (LOITER), **SA toward
@@ -94,7 +115,7 @@ the drone 0.5 m further forward).
 
 - Battery in, drone on the takeoff spot, nose pointing forward (toward the marker). Keep it still ~30 s.
 - **Settings check (laptop, once per flight day or after any parameter change):**
-  `~/venv-ardupilot/bin/python3 tools/fc_param_check.py` must end "37 of 37 as expected"
+  `~/venv-ardupilot/bin/python3 tools/fc_param_check.py` must end "38 of 38 as expected"
   (failsafes all LAND, kill on SA, arm on SD, hover throttle 0.24, ...).
 - **On the Pi: `~/Drone_Navigation/tools/preflight.sh`** (every flight, disarmed). Sets home so the 2.5 m
   height fence uses the rangefinder, not the drifting barometer; wants fence and EKF height ~0, battery
@@ -169,7 +190,8 @@ Left, on the bench (props off, `preflight` first):
 | Radio USB-C to laptop | **not possible**: ELRS MAVLink over USB doesn't work with an internal module like the Pocket's | use the backpack Wi-Fi |
 
 Lessons from 2026-12-07: connect **one** QGC link at a time (MAVROS answers whoever spoke last).
-While the laptop is on the drone hotspot it has no internet (Claude goes offline). If the laptop's
+While the laptop is on the drone hotspot it has no internet (Claude goes offline). The hotspot takes
+~20 s to give the laptop an address: "Network is unreachable" right after joining is normal. If the laptop's
 Wi-Fi drops back to another network, QGC keeps the vehicle on the dead link ("Comms Lost") even
 after a cable link is added: restart QGC. The laptop's QGC has `drone wifi` (port 14551) and
 `drone cable` (port 14552, connects on start). After one power-up the flight controller sent
@@ -192,7 +214,7 @@ Commands run on the Pi from `~/Drone_Navigation/robot`; `...` = `docker compose 
 
 | # | What | How | Pass when |
 | --- | --- | --- | --- |
-| 1 | **Manual hover** | Pilot: SC away (LOITER), arm, climb to ~1 m, hover **60 s** hands off the right stick, land. **Stay under 1.8 m** (rangefinder 2 m; the fence lands it at 2.5 m) | drift under ~0.5 m, no EKF warnings, Pi not throttling. If it drifts, fix that before stage 2 |
+| 1 | **Manual hover** | Pilot: SC away (LOITER), arm, climb to ~1 m, hover **60 s** hands off the right stick, land. **Stay under 1.8 m** (it brakes at 2.0 m; the fence lands it at 2.5 m) | drift under ~0.5 m, no EKF warnings, Pi not throttling. If it drifts, fix that before stage 2 |
 | 2a | **First GUIDED** | `... hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 -p ekf_source_set:=2 -p heading_frame:=true` | takes off to 1 m, moves 1 m forward, lands |
 | 2b | **Takeover test** | same command (SC middle); while it moves, pilot flips **SC away (LOITER)**, holds the hover, lands by hand | it stops and holds when the switch flips; the node logs "mode changed to LOITER by the pilot" |
 | 3a | **Marker, 1.5 m** | marker 3 m ahead at 1.2 m. `... marker_approach --ros-args --params-file /ws/src/drone_mission/config/mission_indoor.yaml -p target_range:=1.5` | finds the marker, holds 1.5 m for 5 s, lands |

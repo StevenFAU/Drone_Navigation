@@ -73,7 +73,6 @@ class MarkerApproach(FlightNode):
         self.tracker = MarkerTracker(self, marker_id=self.marker_id, marker_size=self.marker_size,
                                      cam_offset=cam_offset, image_topic=image_topic,
                                      info_topic=info_topic, reliable=reliable)
-        self._hold_alt = None
 
     def record(self, err):
         if err is None:
@@ -102,27 +101,33 @@ class MarkerApproach(FlightNode):
             self.command(*cmd, err=err)
             self.rec['ctrl'] = 'vel'
 
-    def hold_altitude_rate(self):
-        return clamp(self.k_z * (self._hold_alt - self.position[2]), self.max_climb)
-
     # --- phases ---
     def search(self):
         """Yaw in place until the marker is seen; give up after one full turn."""
         log = self.get_logger()
         self.phase = 'search'
-        self._hold_alt = self.position[2]
         t0 = time.time()
         if self.tracker.seen_within(1.0):
             log.info('marker already in view')
             self.summary['search'] = {'turned_deg': 0.0, 'time_s': 0.0}
             return
         log.info(f'searching: yawing at {math.degrees(self.search_rate):.0f} deg/s')
-        turned, last_yaw = 0.0, self.yaw
+        # Hold the spot and height with position targets and step the heading. Velocity commands let
+        # the drone drift, and on optical flow ArduPilot's avoidance pushes them down to its own
+        # height limit (the drone sank from 1.0 to 0.2 m here in the sim, 2026-12-13).
+        turned, last_yaw, last_t = 0.0, self.yaw, time.time()
+        x, y, z = self.position
+        target_yaw = self.yaw
         deadline = time.time() + (2 * math.pi / abs(self.search_rate) + 15.0) * self.timeout_scale
         while not self.tracker.seen_within(0.5):
             if turned > 2 * math.pi + 0.2 or time.time() > deadline:
                 raise MissionError('marker not found after a full turn')
-            self.command(0.0, 0.0, self.hold_altitude_rate(), self.search_rate)
+            now = time.time()
+            # don't let the target run more than 30 deg ahead of the drone
+            if abs(math.remainder(target_yaw - self.yaw, 2 * math.pi)) < math.radians(30):
+                target_yaw += self.search_rate * min(now - last_t, 0.5)
+            last_t = now
+            self.send_setpoint(x, y, z, target_yaw)
             time.sleep(0.1)
             turned += abs(math.remainder(self.yaw - last_yaw, 2 * math.pi))
             last_yaw = self.yaw

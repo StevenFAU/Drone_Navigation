@@ -24,10 +24,10 @@ class HelloFlight(FlightNode):
         self.start_recording('hello')
         self.takeoff(self.altitude)
 
-        # target_x/target_y from here, in the mission frame (East/North, or forward/left with
-        # heading_frame); altitude above the takeoff spot
-        mx, my, _ = self.to_mission(*self.position)
-        tx, ty, tz = self.to_local(mx + self.target_x, my + self.target_y, self.altitude)
+        # target_x/target_y from the takeoff spot (where the tape measure starts), like the waypoints, so
+        # drift during the climb is corrected instead of added (0.28 m sideways in 2.5 m/s wind, sim).
+        # Mission frame: East/North, or forward/left with heading_frame.
+        tx, ty, tz = self.to_local(self.target_x, self.target_y, self.altitude)
         log.info(f'flying to ({tx:.1f}, {ty:.1f}, {tz:.1f})')
         deadline = time.time() + 60.0 * self.timeout_scale
         while self.distance_to(tx, ty, tz) > self.tolerance:

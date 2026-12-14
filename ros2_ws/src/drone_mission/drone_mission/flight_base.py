@@ -33,6 +33,7 @@ from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.signals import SignalHandlerOptions
+from sensor_msgs.msg import Range
 
 
 class MissionError(RuntimeError):
@@ -66,12 +67,16 @@ class FlightNode(Node):
         # EKF source set to select before arming (0 = leave it to the RC switch). On the T27,
         # set 1 = GPS (outdoors), set 2 = optical flow + rangefinder (indoors).
         self.ekf_source_set = int(self.param('ekf_source_set', 0))
+        # True where the height source is the rangefinder (T27): the estimated height must match the
+        # rangefinder before arming, see wait_settled().
+        self.check_range_height = bool(self.param('check_range_height', False))
         self.heading_frame = bool(self.param('heading_frame', False))
         log_dir = self.param('log_dir', '')
         self.log_dir = log_dir or os.path.join(os.environ.get('DRONE_MISSION_ROOT', '.'), 'logs')
 
         self.state = State()
         self.pose = None          # geometry_msgs/Pose, local ENU
+        self.pose_time = 0.0      # time.time() of the last one, see check_position()
         self.true_pose = None     # geometry_msgs/Pose from Gazebo (world frame), sim only
         self.true_marker = None   # same, for the marker model
         self.origin = (0.0, 0.0, 0.0)
@@ -82,6 +87,7 @@ class FlightNode(Node):
         self.waypoint_index = 0
         self.rec = {}             # extra columns for the run log (see REC_FIELDS)
         self.summary = {'node': name, 'success': False}
+        self._hold_yaw = None     # heading kept by send_setpoint(yaw=None), see there
         self._rec_thread = None
         self._recording = False
         self.rec_t0 = time.time()   # t = 0 of the run log
@@ -100,6 +106,9 @@ class FlightNode(Node):
                                  lambda m: setattr(self, 'true_pose', m.pose), 10)
         self.create_subscription(PoseStamped, '/ground_truth/marker',
                                  lambda m: setattr(self, 'true_marker', m.pose), 10)
+        self.range = None         # (time.time(), m) downward rangefinder
+        self.create_subscription(Range, '/mavros/rangefinder_pub', self._on_range,
+                                 qos_profile_sensor_data)
         self.setpoint_pub = self.create_publisher(PoseStamped, '/mavros/setpoint_position/local', 10)
         self.raw_pub = self.create_publisher(PositionTarget, '/mavros/setpoint_raw/local', 10)
 
@@ -141,6 +150,10 @@ class FlightNode(Node):
 
     def _on_pose(self, msg):
         self.pose = msg.pose
+        self.pose_time = time.time()
+
+    def _on_range(self, msg):
+        self.range = (time.time(), msg.range)
 
     # --- state helpers ---
     @property
@@ -209,6 +222,16 @@ class FlightNode(Node):
             self.summary['fc_messages'] = self.recent_fc_msgs(10.0)
             raise PilotTakeover(f'{who}: mode {mode} ({fc}). Mission stopped, not commanding '
                                 'the drone any more')
+        self.check_position()
+
+    def check_position(self, max_age=1.5):
+        """Abort (-> LAND) if the position estimate stops arriving in flight. ArduPilot stops sending it
+        when optical flow is lost; the last value stays frozen here while the drone slides away,
+        faster and faster (sim 2026-12-13: 120 m in 25 s, waiting for a waypoint). ArduPilot's own EKF
+        failsafe should land first (~1 s), but it is silently off until the EKF has an origin."""
+        age = time.time() - self.pose_time
+        if self.expect_guided and self.state.armed and age > max_age:
+            raise MissionError(f'POSITION LOST: no position estimate for {age:.1f} s (optical flow?)')
 
     def wait_for(self, condition, timeout, what):
         self.get_logger().info(f'waiting for {what}...')
@@ -226,10 +249,13 @@ class FlightNode(Node):
         self.wait_for(lambda: self.state.mode == mode, 10.0, f'mode {mode}')
 
     def send_setpoint(self, x, y, z, yaw=None):
-        """Position target in the local ENU frame. yaw=None keeps the current heading."""
+        """Position target in the local ENU frame. yaw=None holds the heading last commanded (or the
+        heading at the first call). It must not be re-read every call: sending back the measured
+        heading as the target let the drone turn freely (18-23 deg in 7 s on 2026-12-09)."""
         self.check_pilot()
         if yaw is None:
-            yaw = self.yaw
+            yaw = self.yaw if self._hold_yaw is None else self._hold_yaw
+        self._hold_yaw = yaw
         msg = PoseStamped()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.header.frame_id = 'map'
@@ -255,6 +281,7 @@ class FlightNode(Node):
         msg.velocity.x, msg.velocity.y, msg.velocity.z = float(vx), float(vy), float(vz)
         msg.yaw_rate = float(yaw_rate)
         self.raw_pub.publish(msg)
+        self._hold_yaw = None     # yaw rate control: the next position target starts from the new heading
         self.rec.update(cmd_vx=vx, cmd_vy=vy, cmd_vz=vz, cmd_yaw_rate_deg=math.degrees(yaw_rate))
 
     # --- run log ---
@@ -309,6 +336,43 @@ class FlightNode(Node):
         self._rec_thread = None
 
     # --- flight phases ---
+    def wait_settled(self, window=3.0, max_move=0.05, max_range_diff=0.30):
+        """Before arming, on the ground: wait until the estimated position has stopped moving and the
+        height agrees with the rangefinder. On 2026-12-09 stage 4 armed while the height still read
+        0.72 m on the floor (settling after a source switch); it stayed ~0.4 m low for the whole
+        flight, so the drone flew too high, past the rangefinder's limit, into the EKF failsafe.
+        A small constant offset between the two is normal (the EKF origin), hence 0.30 m."""
+        log = self.get_logger()
+        log.info('waiting for a settled position and height estimate...')
+        deadline = time.time() + 60.0 * self.timeout_scale
+        hist, last_report, why = [], time.time(), ''
+        while True:
+            now = time.time()
+            hist = [h for h in hist if now - h[0] < window] + [(now, *self.position)]
+            move = max(max(h[i] for h in hist) - min(h[i] for h in hist) for i in (1, 2, 3))
+            why = ''
+            if hist[-1][0] - hist[0][0] < window * 0.9:
+                why = 'watching'
+            elif move > max_move:
+                why = f'the estimate is moving ({move:.2f} m in {window:.0f} s; want < {max_move} m)'
+            elif self.check_range_height:
+                if self.range is None or now - self.range[0] > 2.0:
+                    why = 'no rangefinder readings'
+                elif abs(self.position[2] - self.range[1]) > max_range_diff:
+                    why = (f'estimated height {self.position[2]:+.2f} m but the rangefinder reads '
+                           f'{self.range[1]:.2f} m')
+            if not why:
+                log.info(f'estimate settled: height {self.position[2]:+.2f} m'
+                         + (f', rangefinder {self.range[1]:.2f} m' if self.range else ''))
+                self.summary['preflight_height'] = round(self.position[2], 3)
+                return
+            if now > deadline:
+                raise MissionError(f'not arming: {why}. Keep the drone still on the floor and try again')
+            if why != 'watching' and now - last_report > 5.0:
+                last_report = now
+                log.info(f'  not settled yet: {why}')
+            time.sleep(0.1)
+
     def connect_and_arm(self):
         """Wait for MAVROS, switch to GUIDED and arm (retrying through SITL warm-up).
         Records the arming spot as the mission-frame origin."""
@@ -323,6 +387,8 @@ class FlightNode(Node):
                 raise MissionError(f'flight controller refused EKF source set {self.ekf_source_set}')
             self.get_logger().info(f'EKF source set {self.ekf_source_set} selected')
         self.wait_for(lambda: self.pose is not None, 30.0, 'local position')
+        if not self.state.armed:
+            self.wait_settled()
         self.set_mode('GUIDED')
         self.expect_guided = True
 
@@ -364,7 +430,17 @@ class FlightNode(Node):
         raise NotImplementedError
 
 
+_stopping = False
+
+
 def _interrupted(signum, frame):
+    """Only the first SIGINT / SIGTERM stops the run. They can come in pairs (`ros2 run` passes on its own
+    copy, Ctrl-C twice): the second used to interrupt the abort code before it had sent LAND, and the drone
+    kept hovering in GUIDED with nobody in charge (sim 2026-12-13)."""
+    global _stopping
+    if _stopping:
+        return
+    _stopping = True
     raise KeyboardInterrupt(signal.Signals(signum).name)
 
 
@@ -398,9 +474,9 @@ def run_node(node_cls):
         node.summary.update(success=False, error=str(e), failed_in=node.phase)
         raise SystemExit(1)
     except (MissionError, KeyboardInterrupt) as e:
-        # A second Ctrl-C / stop must not cut the LAND request short.
-        signal.signal(signal.SIGINT, signal.SIG_IGN)
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        # A stop while we are already aborting must not cut the LAND request short.
+        global _stopping
+        _stopping = True
         msg = str(e) or type(e).__name__
         if isinstance(e, KeyboardInterrupt):
             msg = f'stopped ({msg})'

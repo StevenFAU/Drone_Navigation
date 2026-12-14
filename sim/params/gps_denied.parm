@@ -26,3 +26,13 @@ EK3_SRC2_VELXY 5
 EK3_SRC2_VELZ 0
 EK3_SRC2_POSZ 1
 EK3_SRC2_YAW 1
+# Flat ground at the start height. With the terrain database (default) the map's ground was above the
+# sim's floor: height above ground came out negative, the rangefinder read 0.00 m and the flow sensor
+# always reported "no motion" (found 2026-12-13; earlier GPS-denied runs did not really test flow).
+SIM_TERRAIN 0
+# 0.04 m on the ground, like the real sensor
+RNGFND1_OFFSET -0.0033
+# Fly on the EKF like the real drone. SITL's default here was 10 = the simulator's true position, so
+# no estimation error ever showed up in a sim flight (found 2026-12-13).
+AHRS_EKF_TYPE 3
+SIM_SONAR_SCALE 12.12

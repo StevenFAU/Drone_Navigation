@@ -40,9 +40,9 @@ def sim_processes():
             if any(k in ln for k in keys) and not ln.strip().startswith(me)]
 
 
-def start_sim(out_path, noise, gps_denied=False):
+def start_sim(out_path, noise, gps_denied=False, t27=False):
     args = ([f'{ROOT}/scripts/start_sim.sh', '--headless'] + (['--noise'] if noise else [])
-            + (['--gps-denied'] if gps_denied else []))
+            + (['--gps-denied'] if gps_denied and not t27 else []) + (['--t27'] if t27 else []))
     f = open(out_path, 'w')
     proc = subprocess.Popen(args, cwd=ROOT, stdout=f, stderr=subprocess.STDOUT,
                             start_new_session=True)

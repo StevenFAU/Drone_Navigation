@@ -51,8 +51,18 @@ leg, while the EKF height said 1.2-1.6 m. At 150.99 s: `EKF variance`, `MODE ALT
 failsafe)` (`FS_EKF_ACTION` was 2 = AltHold). The program saw the mode leave GUIDED and stopped.
 With the throttle stick at the bottom, ALT_HOLD descended at full rate: rangefinder 2.14 m to
 0.04 m in about 1.2 s. The kill switch was flipped after touchdown (153.59 s).
-Open question: why the EKF height ran 0.4-0.6 m below the rangefinder in this flight, when the
-two agreed to ~0.1 m in both stage 3 flights.
+**Why the EKF height ran 0.4 m low (found 2026-12-13):** it armed while the estimate was still settling,
+reading 0.72 m with the drone on the floor. The error stayed for the whole flight, so the drone flew at
+1.7-2.2 m believing 1.2-1.6 m, past the 2 m rangefinder limit. The programs now refuse to arm until the
+estimate stands still and agrees with the rangefinder.
+
+**Why stage 2 flew short (12-09, FC log 37, analysed 2026-12-13).** The drone believed 1.04 / 1.05 m;
+integrating its accelerometers gives 0.83-1.06 m, mostly near 0.9 m. No tape measurement was recorded.
+1. The optical flow sensor reads about 9-15 % too far (flow x rangefinder against the camera's marker range,
+   FC logs 14 and 22).
+2. The nose turned 18-23 deg during each flight: the program kept sending back the measured heading as the
+   target, so nothing held it.
+The 0.23 / 0.77 m "sideways drift while landing" was the estimate wandering on the ground.
 
 **The Pi saw the drone's position only ~3 times a second** in stages 3 and 4. QGroundControl,
 connected over the cable and the Wi-Fi at once, kept re-sending its default telemetry rates
@@ -84,4 +94,37 @@ contributor to the stage 4 climb past 2 m.
 | `fly` runs log to `~/Drone_Navigation/logs`; stage 2 records a run log | stage 3/4 logs were left inside their containers |
 | `RC5_OPTION` 154 -> 31 (kill switch on SA), `RC8_OPTION` 0 -> 153 (arm on SD) | the team's switch choice, 12-09 |
 | `MOT_THST_HOVER` 0.688 -> **0.24**, `MOT_HOVER_LEARN` 2 -> **1** (learn, don't save) | the saved hover throttle was ~3x the measured one; props-off bench runs can no longer change it |
+| 2026-12-13: `RNGFND1_MAX_CM` 600, `FLOW_FXSCALER` -155, `FLOW_FYSCALER` -115, `EK3_RNG_M_NSE` 0.2 | stage 2 short, stage 4 past the 2 m limit (see `docs/real_drone.md`); backups `robot/backup/t27_params_2026-12-13_*.parm` |
+| 2026-12-13: programs hold the commanded heading; marker search holds position and height; stage 2 measures from the takeoff spot; no arming until the estimate has settled | same flights |
+| 2026-12-13: programs LAND if the position estimate stops for 1.5 s | sim: with the flow sensor dead and no EKF origin the drone slid 120 m in 25 s and nothing landed it |
+| 2026-12-13: two stop signals in quick succession (Ctrl-C twice) no longer cancel the LAND | sim: the drone kept hovering in GUIDED with no program |
 | `tools/fc_param_check.py`: 37 flight-critical parameters, all as expected on 12-09 | one command to confirm the settings before a flight day |
+
+## Ground tests and sim campaign, 2026-12-13
+
+No flights. On the drone (disarmed): 38 of 38 parameters as expected over the cable and over Wi-Fi alone; QGC
+over Wi-Fi with position at 20 Hz; sensors at rest all fine except compass 2 (546 mG, 22 deg from compass 1);
+Pi 72-85 C and throttling (fan).
+
+**Unplanned arming.** `DRY=1 fly wdtest`, meant only to print the command, really ran: the drone armed, spun
+its motors at takeoff throttle for ~8 s and the watchdog landed and disarmed it. It did not leave the ground
+(rangefinder 0.04 m). As a side result the watchdog test passed. `DRY=1` now blocks every command. The run
+also left `MOT_THST_HOVER` at 0.59 until it was set back to 0.24; `preflight` now does that every time.
+
+`tools/sim_test_suite.py` flies every stage and failsafe with the drone's settings and sensor errors, judged
+by the simulator's true position. Earlier GPS-denied sim runs did not test the estimator: ArduPilot was using
+the simulator's own truth (`AHRS_EKF_TYPE 10`). Results on the final settings
+(2 % flow error, no wind; a second full pass used 2.5 m/s wind and 6 % flow error):
+
+| Test | No wind | 2.5 m/s wind |
+| --- | --- | --- |
+| Stage 2, 1 m forward | 1.04 m | 0.96 m |
+| Stage 3, hold 1.5 m / 1.0 m | 1.46 / 0.98 m | 1.44 / 1.04 m |
+| Stage 4, worst corner error | 0.08 m | 0.25 m |
+| Stage 5, worst corner / hold 1.0 m | 0.08 m / 0.97 m | 0.10 m / 0.99 m |
+| Stage 5 again on the same power-up | 0.09 m / 0.98 m | 0.24 m / 0.94 m |
+| Pilot takeover, stop, Pi dead, radio lost, low battery, marker not found, fence, flow sensor dead | all land | all land |
+
+Pilot takeover with the throttle stick **down**: the drone drops at ~1.1 m/s and tipped over in one run
+(`PILOT_SPEED_DN 0`); with the stick in the **middle** it holds height within 0.03 m. `PILOT_SPEED_DN 50`
+halves the drop to 0.5 m/s (tested 3 times, **not set on the drone**).

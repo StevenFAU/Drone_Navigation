@@ -93,6 +93,20 @@ OFFBOARD). The original proposal said PX4; that was changed on purpose.
 - Sim options (`--noise`, `--gps-denied`) are SITL param files; `start_sim.sh` always passes `-w`
   so they never stick in the saved parameters.
 
+- **`start_sim.sh --t27` = the real drone's settings + sensor errors; `tools/sim_test_suite.py` flies every stage and
+  failsafe on it** and judges by Gazebo truth (~25 min; `WIND=`, `FLOW_ERR=` per mille, `MARKER="x y z"`). Run it after
+  any flight-code or parameter change. Older `--gps-denied` runs used the simulator's truth (`AHRS_EKF_TYPE 10`).
+- Without an EKF origin ArduCopter's `ekf_check()` returns at once: **no EKF failsafe at all**. `preflight.sh` sets it
+  on the drone; the sim suite does the same. Flow lost without it = the drone slides away at growing speed.
+- `FENCE_MARGIN` defaults to 2 m in SITL (0.5 on the drone): velocity-controlled flight was pushed down to
+  `FENCE_ALT_MAX - margin`. Compare all parameters with the latest `robot/backup/*.parm` when the sim behaves oddly.
+- Optical flow limits velocity-controlled height to max(RNGFND1_MAX_CM x 0.7 - 1 m, 1 m): use position targets to climb.
+- Props-off runs teach `MOT_THST_HOVER` ~0.59 until power-off, even with `MOT_HOVER_LEARN 1`; `preflight.sh` resets it.
+- MAVROS 2.17 (apt, 2026-12-13) starts without a namespace: `scripts/mavros.sh` passes `namespace:=mavros`. The Pi's image
+  is older; check this if it is ever rebuilt.
+- **Never run `fly wdtest` or `fly bench` remotely without the user's go-ahead: they arm the real motors.** `DRY=1` did not
+  cover wdtest until 2026-12-13 and it armed the drone.
+
 - Real drone access: Pi 5 user `group7` (key login), `ssh group7@10.43.0.42` over the Ethernet
   cable after `nmcli con up drone-link` (laptop shares internet). raspberrypi.local flips between
   10.43.0.42 and the Pi's fixed 192.168.2.5 (unroutable from the laptop): use the IP. Pi Wi-Fi hotspot `raspberrypi` = 10.42.0.1.

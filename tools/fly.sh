@@ -17,7 +17,8 @@
 # (s2_HHMMSS ...) and is shown until it ends. Ctrl-C only stops watching, never the flight.
 # Stopping a run (fly stop, docker stop) mid-flight makes it LAND (sim-tested 2026-12-04).
 # Before a flight: SB middle, SC MIDDLE, SA toward you, throttle down. Takeover = SC away (LOITER).
-# DRY=1 fly 5   prints the command without running it.
+# DRY=1 fly 5   prints the command without running it. Works for every command: nothing is armed,
+#               started or changed (until 2026-12-13 `DRY=1 fly wdtest` really armed the drone).
 set -e
 ROBOT="$HOME/Drone_Navigation/robot"
 CFG=/ws/src/drone_mission/config/mission_indoor.yaml
@@ -72,7 +73,7 @@ wdtest() {
   cd "$ROBOT"
   before=$(timeout 5 docker logs dn_mavros 2>&1 | grep -c "no Pi heartbeat in GUIDED" || true)
   $RUN --name "$name" mission ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
-    -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=1.0 -p log_dir:=/logs >/dev/null 2>&1
+    -p ekf_source_set:=2 -p heading_frame:=true -p check_range_height:=true -p timeout_scale:=1.0 -p log_dir:=/logs >/dev/null 2>&1
   echo "started $name, waiting for it to arm (props OFF, hand on SA) ..."
   for i in $(seq 1 40); do docker logs "$name" 2>&1 | grep -q "]: armed" && break; sleep 1; done
   docker logs "$name" 2>&1 | grep -q "]: armed" || { echo "it never armed:"; docker logs "$name" 2>&1 | tail -5; exit 1; }
@@ -96,15 +97,25 @@ wdtest() {
   ros "timeout 6 ros2 topic echo --once /mavros/state" | grep -E "^(armed|mode):" | tr "\n" " "; echo
 }
 
+# DRY with anything except the runs that go through start() (which prints its own command) stops here,
+# before any command that arms, changes mode or touches a container.
+if [ -n "$DRY" ]; then
+  need_camera() { :; }
+  case "$1" in
+    bench|2|3|4|5) ;;
+    *) echo "would run: fly $*  (DRY=1: nothing done)"; exit 0 ;;
+  esac
+fi
+
 latest() { docker ps -a --filter ancestor=drone_nav:jazzy --format '{{.Names}}' | grep -E '^(s[2-5]|bench|wd)_' | head -1; }
 
 case "$1" in
   bench) need_ready
          start bench ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
-           -p ekf_source_set:=2 -p heading_frame:=true -p timeout_scale:=0.5 -p log_dir:=/logs ;;
+           -p ekf_source_set:=2 -p heading_frame:=true -p check_range_height:=true -p timeout_scale:=0.5 -p log_dir:=/logs ;;
   2)     need_ready
          start s2 ros2 run drone_mission hello_flight --ros-args -p altitude:=1.0 -p target_x:=1.0 \
-           -p ekf_source_set:=2 -p heading_frame:=true -p log_dir:=/logs ;;
+           -p ekf_source_set:=2 -p heading_frame:=true -p check_range_height:=true -p log_dir:=/logs ;;
   3)     need_ready; need_camera
          start s3 ros2 run drone_mission marker_approach --ros-args --params-file $CFG -p target_range:=${2:-1.5} -p log_dir:=/logs ;;
   4)     need_ready
@@ -121,5 +132,5 @@ case "$1" in
   land)  ros "ros2 service call /mavros/set_mode mavros_msgs/srv/SetMode \"{custom_mode: LAND}\"" | grep -o "mode_sent=[A-Za-z]*" ;;
   hb-off) ros "ros2 param set /mavros/sys heartbeat_rate 0.0"; echo "Pi heartbeat OFF: armed in GUIDED, the watchdog should LAND within 5 s. Then: fly hb-on" ;;
   hb-on)  ros "ros2 param set /mavros/sys heartbeat_rate 1.0"; echo "Pi heartbeat back on" ;;
-  *)     sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *)     sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

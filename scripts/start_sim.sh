@@ -4,6 +4,9 @@
 #   scripts/start_sim.sh --headless   # no Gazebo window (faster)
 #   scripts/start_sim.sh --noise      # GPS + barometer noise (sim/params/noise.parm)
 #   scripts/start_sim.sh --gps-denied # no GPS: optical flow + rangefinder, like the T27 indoors
+#   scripts/start_sim.sh --t27        # --gps-denied + the real drone's settings and sensor errors
+#   FLOW_ERR=120 ... --t27            # flow sensor reads 12 % high (per mille, default 0)
+#   MARKER="0 3.5 -0.3"               # marker x y z (centre height = z + 1.5), default 0 6 0
 #   WORLD=iris_runway.sdf scripts/start_sim.sh   # another world (default: aruco_world.sdf)
 # Ctrl-C here, or closing the Gazebo window, stops them all.
 # Each program's output goes to logs/sim_*.log.
@@ -34,9 +37,18 @@ for arg in "$@"; do
     --headless)   GZ_ARG="--headless" ;;
     --noise)      AP_ARGS+=(--add-param-file="$DIR/../sim/params/noise.parm") ;;
     --gps-denied) AP_ARGS+=(--add-param-file="$DIR/../sim/params/gps_denied.parm") ;;
-    *) echo "unknown option: $arg (use --headless, --noise, --gps-denied)"; exit 2 ;;
+    --t27)        printf 'FLOW_FXSCALER %s\nFLOW_FYSCALER %s\n' "${FLOW_ERR:-0}" "${FLOW_ERR:-0}" > "$LOG/flow_err.parm"
+                  AP_ARGS+=(--add-param-file="$DIR/../sim/params/gps_denied.parm"
+                            --add-param-file="$DIR/../sim/params/t27.parm" --add-param-file="$(realpath "$LOG")/flow_err.parm") ;;
+    *) echo "unknown option: $arg (use --headless, --noise, --gps-denied, --t27)"; exit 2 ;;
   esac
 done
+
+if [ -n "$MARKER" ]; then   # a copy of the world with the marker moved
+  sed "s|<pose degrees=\"true\">0 6 0 0 0 -90</pose>|<pose degrees=\"true\">$MARKER 0 0 -90</pose>|" \
+    "$DIR/../sim/worlds/aruco_world.sdf" > "$LOG/sim_world.sdf"
+  export WORLD="$(realpath "$LOG")/sim_world.sdf"
+fi
 
 PGIDS=()
 start() {  # start <name> <command...>: run in its own process group so we can stop all of it
