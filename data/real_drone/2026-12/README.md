@@ -127,4 +127,5 @@ the simulator's own truth (`AHRS_EKF_TYPE 10`). Results on the final settings
 
 Pilot takeover with the throttle stick **down**: the drone drops at ~1.1 m/s and tipped over in one run
 (`PILOT_SPEED_DN 0`); with the stick in the **middle** it holds height within 0.03 m. `PILOT_SPEED_DN 50`
-halves the drop to 0.5 m/s (tested 3 times, **not set on the drone**).
+halves the drop to 0.5 m/s. Set on the drone 2026-12-13, with `FS_CRASH_CHECK 1`: in the sim, with one motor
+stopped, the motors were off 2.6 s after it tipped over (with 0: still spinning 40 s later).

@@ -45,9 +45,8 @@ All 1275 original parameters are in `robot/backup/t27_params_original.parm` (and
 | `RNGFND1_MAX_CM` | 200 | 600 | 2026-12-13: the MTF-02P is rated to 6 m (the T27 team's original file had 600). At 200 ArduPilot also holds velocity-controlled flight at or below 1.0 m, and any flight past 2 m loses its height source (stage 4) |
 | `FLOW_FXSCALER` / `FLOW_FYSCALER` | -41 / 0 | -155 / -115 | 2026-12-13: the flow sensor read 9-15 % too far in flight (flow x height against the camera's marker range, FC logs 14 and 22), so 1 m flights fell short. **The 12-01 walk-test values above were wrong.** Forward (-115) comes from the camera; sideways (-155) only from the walks' ratio between the axes: confirm with a tape |
 | `EK3_RNG_M_NSE` | 0.5 | 0.2 | 2026-12-13: the height estimate follows the rangefinder faster instead of staying ~0.4 m off |
-
-`FS_CRASH_CHECK` is 0 (off), inherited from the T27 team: a drone that tips over keeps its motors armed (in
-the sim: still armed on its side 40 s later). The pilot's SA switch is the only thing that stops them.
+| `PILOT_SPEED_DN` | 0 (= the climb limit, 2.5 m/s) | 50 | 2026-12-13: a pilot takeover with the throttle stick down drops the drone at 0.5 m/s at most; in the sim the old setting tipped it over once |
+| `FS_CRASH_CHECK` | 0 (off, from the T27 team) | 1 | 2026-12-13: tipped over -> motors off. Sim, one motor stopped: motors off 2.6 s after tipping; with 0 they were still spinning 40 s later |
 
 ### Radio link (set up 2026-11-20)
 

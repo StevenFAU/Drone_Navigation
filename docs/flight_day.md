@@ -115,7 +115,7 @@ the drone 0.5 m further forward).
 
 - Battery in, drone on the takeoff spot, nose pointing forward (toward the marker). Keep it still ~30 s.
 - **Settings check (laptop, once per flight day or after any parameter change):**
-  `~/venv-ardupilot/bin/python3 tools/fc_param_check.py` must end "38 of 38 as expected"
+  `~/venv-ardupilot/bin/python3 tools/fc_param_check.py` must end "40 of 40 as expected"
   (failsafes all LAND, kill on SA, arm on SD, hover throttle 0.24, ...).
 - **On the Pi: `~/Drone_Navigation/tools/preflight.sh`** (every flight, disarmed). Sets home so the 2.5 m
   height fence uses the rangefinder, not the drifting barometer; wants fence and EKF height ~0, battery
@@ -132,7 +132,8 @@ the drone 0.5 m further forward).
 with the throttle stick down, but as soon as the drone is up the pilot moves the stick to the
 middle and keeps it there. In GUIDED the stick does nothing; the moment the mode changes (a
 takeover, or the EKF failsafe, which switches to ALT_HOLD on this drone) the stick sets the climb
-rate again, and **stick down = descend at full speed**. On 2026-12-09 stage 4 the EKF failsafe hit
+rate again, and **stick down = descend at full speed** (0.5 m/s since 2026-12-13, `PILOT_SPEED_DN 50`;
+up to 2.5 m/s before). On 2026-12-09 stage 4 the EKF failsafe hit
 at ~2.2 m with the stick down and the drone dropped to the floor in about a second.
 
 **Taking over (stages 2-5):** before starting an autonomous run, put **SC in the MIDDLE**. The

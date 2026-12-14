@@ -16,6 +16,8 @@ EXPECTED = {
     # failsafes: every automatic one lands
     'FS_THR_ENABLE': (3, 'radio lost -> LAND'),
     'FS_EKF_ACTION': (1, 'EKF failsafe -> LAND (was ALT_HOLD until 12-09)'),
+    'FS_CRASH_CHECK': (1, 'tipped over -> motors off (was off until 12-13)'),
+    'PILOT_SPEED_DN': (50, 'stick fully down = 0.5 m/s (was up to 2.5 until 12-13)'),
     'FS_GCS_ENABLE': (5, 'GCS failsafe -> LAND'),
     'FS_GCS_TIMEOUT': (5, 'Pi watchdog timeout, s'),
     'SCR_ENABLE': (1, 'runs the Pi watchdog (pi_watchdog.lua)'),

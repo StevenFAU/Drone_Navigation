@@ -252,6 +252,11 @@ def judge_takeover(r):
     return ok, f'modes {" > ".join(r["modes"])}, height held by the pilot {min(z):.2f}-{max(z):.2f} m, landed {r["landed"]}'
 
 
+def judge_crash(r):
+    said = [t for t in r['fc'] if 'Crash' in t]
+    return bool(said) and r['landed'], f'landed/disarmed {r["landed"]}, flight controller said: {said or "nothing"}'
+
+
 def judge_lost(r):
     """Position lost: must land, and not far from where it was."""
     c = true_frame(r['rows'])
@@ -285,9 +290,10 @@ TESTS = {   # name: (group, description, node, judge, fly kwargs)
     # Stick left down: it comes down by itself (PILOT_SPEED_DN), and must not tip over.
     'stick_down': ('F', 'pilot takes over, stick DOWN', WP, judge_lands('LOITER', 'PILOT TAKEOVER'),
                    dict(when=9, inject=lambda v, p: v.set_mode(5), restore=lambda v: v.set_mode(9))),
-    'stick_slow': ('G', 'same, PILOT_SPEED_DN 50 + crash check', WP, judge_lands('LOITER', 'PILOT TAKEOVER'),
-                   dict(when=9, inject=lambda v, p: (v.param('PILOT_SPEED_DN', 50), v.param('FS_CRASH_CHECK', 1), v.set_mode(5)),
-                        restore=lambda v: v.set_mode(9))),
+    # One motor stops (a lost prop): it tips over and falls; the other motors must stop by themselves.
+    'crash': ('G', 'a motor stops, tips over', WP, judge_crash,
+              dict(when=9, inject=lambda v, p: (v.param('SIM_ENGINE_MUL', 0), v.param('SIM_ENGINE_FAIL', 1)),
+                   restore=P('SIM_ENGINE_FAIL', 0))),
     'stop': ('C', 'fly stop mid-leg, burst of signals', WP, judge_lands('LAND', 'switching to LAND'),
              dict(when=9, inject=lambda v, p: burst(p))),
     'pi_dead': ('C', 'Pi heartbeat lost mid-flight', WP, judge_lands('LAND', 'no Pi heartbeat'),
